@@ -20,7 +20,7 @@ Tras seleccionar la fecha correctamente hay que escribir exportación, importaci
 
 Cabe recalcar que el por qué del código esta explicado dentro del mismo.
 
-La siguiente función es la que usamos para obtener un dato numérico con el que queremos trabajar.
+La siguiente función es la que usamos para obtener un dato numérico con el que queremos trabajar y es altamente necesaria para el desarrollo del código en si misma, ya que hace que sea mas cómodo la forma en la que programamos.
 
 ```
 int getNumberFromName (struct datosMatriz *datosATrabajar, char* peticion){
