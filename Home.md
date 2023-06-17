@@ -6,6 +6,7 @@ Al ejecutar el programa, lo primero que nos pedirá va a ser que elijamos con qu
 ![image](https://github.com/aigora/tw_E10X_2022_2023-johnny_bravo_rizz/assets/131250012/d14d0543-28a2-495b-804c-986458ae7a78)
 
 Despues de esto nos preguntará con que datos queremos trabajar y para seleccionar cualquiera de estas formas deberemos escribir el número asignado.
+
 ![image](https://github.com/aigora/tw_E10X_2022_2023-johnny_bravo_rizz/assets/131250012/cf186cf1-a77e-4d07-ad6c-68a276ace7ee)
 
 Si queremos trabajar con un intervalo mensual o una fecha concreta necesitamos escribir la misma, no el número asignado.
