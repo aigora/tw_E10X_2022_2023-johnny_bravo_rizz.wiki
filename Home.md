@@ -63,7 +63,7 @@ printf("\n No hay ninguna fila o columna con ese nombre  \n");
 return 0;	
 ```
 
-Esta función servirá para obtener un vector fila o columna, dependiendo del dato con el que trabaje, de números sobre los que trabajar.
+Esta función servirá para obtener un vector fila o columna, dependiendo del dato con el que trabaje, de números sobre los que trabajar, es principalmente la manera de la que trabajaremos en gran parte de los casos.
 
 ```
 int getVectorByName (struct datosMatriz *datosATrabajar, char* peticion, double* vectorPeticion){
@@ -107,7 +107,7 @@ else{
 }
 ```
 
-Esta función sin embargo sirve para obtener un único valor numérico.
+Esta función sin embargo sirve para obtener un único valor numérico, aunque no la usemos tanto, hace más fácil la forma en la que tratamos los valores individuales en caso de que el usuario quiera tratar con valores aislados.
 
 ```
 double getExactValueFromMatrix(struct datosMatriz *datosATrabajar, char* tituloDeseado, char* fechaDeseada){
