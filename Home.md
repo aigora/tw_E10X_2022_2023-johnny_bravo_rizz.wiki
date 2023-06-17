@@ -19,8 +19,8 @@ Cabe recalcar que el por qué del código esta explicado dentro del mismo.
 
 La siguiente función es la que usamos para obtener un dato numérico con el que queremos trabajar.
 
-`int getNumberFromName (struct datosMatriz *datosATrabajar, char* peticion){
-// Declaramos valores para los forloops
+```
+int getNumberFromName (struct datosMatriz *datosATrabajar, char* peticion){
 int filas, columnas, letra, sizeOfVector;
 // InicializaciÃ³n de los valores que alojarÃ¡n lo que buscamos
 int columnaDeseada = 0;
@@ -58,11 +58,12 @@ if (!filaDeseada){
 // Si no se ha resuelto la funcion en este punto, es que no hay match y se devuelve un error
 printf("\n No hay ninguna fila o columna con ese nombre  \n");
 return 0;	
-`
+```
 
 Esta función servirá para obtener un vector fila o columna, dependiendo del dato con el que trabaje, de números sobre los que trabajar.
 
-`int getVectorByName (struct datosMatriz *datosATrabajar, char* peticion, double* vectorPeticion){
+```
+int getVectorByName (struct datosMatriz *datosATrabajar, char* peticion, double* vectorPeticion){
 int sizeOfVector, alojamientoVector, deseo;
 // deseo almacena el return de la funciÃ³n getVectorByName, y saca un error si se ha devuelto un valor 0
 deseo = getNumberFromName(datosATrabajar, peticion);
@@ -100,11 +101,13 @@ else{
 	printf("\nNo se ha encontrado un match, por favor prueba de nuevo\n");
 	return -1;
 }
-}`
+}
+```
 
-Esta función sin embargo sirve para obtener un único valor númerico.
+Esta función sin embargo sirve para obtener un único valor numérico.
 
-`double getExactValueFromMatrix(struct datosMatriz *datosATrabajar, char* tituloDeseado, char* fechaDeseada){
+```
+double getExactValueFromMatrix(struct datosMatriz *datosATrabajar, char* tituloDeseado, char* fechaDeseada){
 int filas, columnas, letra;
 // Se intenta sacar la columna de la matriz
 int columnaDeseada = getNumberFromName(datosATrabajar, fechaDeseada)/29;
@@ -117,11 +120,13 @@ if (columnaDeseada){
 	}
 	}
 return 0;
-}`
+}
+```
 
 Esta es la función que usamos para obtener una parte de la matriz de datos en forma de vector fila.
 
-`int getSpliceOfVector (struct datosMatriz *datosATrabajar, char* inicioSplice, char* finSplice, char* filaSpliced, double* vectorSpliced){
+```
+int getSpliceOfVector (struct datosMatriz *datosATrabajar, char* inicioSplice, char* finSplice, char* filaSpliced, double* vectorSpliced){
 	// declaramos los puntos de inicio y fin del splice con la funciÃ³n getNumberFromName
 	int fechaInicio = getNumberFromName(datosATrabajar, inicioSplice)/29;
 	int fechaFinal = getNumberFromName(datosATrabajar, finSplice)/29;
@@ -135,5 +140,219 @@ Esta es la función que usamos para obtener una parte de la matriz de datos en f
 	}
 // devolvemos el valor de la fila spliceada para procesamiento posterior con el menÃº
 return intfilaSpliced;
-}`
+}
+```
 
+Y esta es la función que usamos para ordenar de menor a mayor un vector cualquiera 
+
+```
+void sortVector (struct datosMatriz *datosATrabajar, double* vectorAOrdenar, char mayorOMenor)
+{
+int i, j, letra; 
+double temporalStore;
+char buffer;
+char temporalDateStore[30];
+// ComprobaciÃ³n del vector antes de la ordenaciÃ³n
+printf("Before sort: \n");
+for (i= 0; i < datosATrabajar->numColumnas - 1; i++){
+	datosATrabajar->vectorFila[i] = datosATrabajar->vectorFilaFechas[i];
+	printf("%s ", datosATrabajar->vectorFila[i]);
+	printf("%.6f\n", vectorAOrdenar[i]);
+}
+printf("\n");
+// ImplementaciÃ³n de un algoritmo de ordenacion que ordena tanto el contenido de la fila como una copia de sus posiciones en fechas
+if (mayorOMenor == '<'){
+	for (i= 0; i < datosATrabajar->numColumnas-2; i++){
+		for (j= 0; j < datosATrabajar->numColumnas-2-i;j++){
+			// En el caso de que sea uno mayor que el otro, se permutan las posiciones
+			if (vectorAOrdenar[j] > vectorAOrdenar[j+1]){
+				temporalStore = vectorAOrdenar[j];
+				vectorAOrdenar[j] = vectorAOrdenar[j+1];
+				vectorAOrdenar[j+1] = temporalStore;
+				// Se realiza de manera analoga la permutacion para la copia del vectorFilaFechas en vectorColumna, sirviendo este como buffer
+				datosATrabajar->vectorColumna[j] = datosATrabajar->vectorFila[j];
+				datosATrabajar->vectorFila[j] = datosATrabajar->vectorFila[j+1];
+				datosATrabajar->vectorFila[j+1]= datosATrabajar->vectorColumna[j];
+			}
+		}
+	}
+}
+else if (mayorOMenor == '>'){
+	for (i= 0; i < datosATrabajar->numColumnas-2; i++){
+		for (j= 0; j < datosATrabajar->numColumnas-2-i;j++){
+			// En el caso de que sea uno mayor que el otro, se permutan las posiciones
+			if (vectorAOrdenar[j] < vectorAOrdenar[j+1]){
+				temporalStore = vectorAOrdenar[j];
+				vectorAOrdenar[j] = vectorAOrdenar[j+1];
+				vectorAOrdenar[j+1] = temporalStore;
+				// Se realiza de manera analoga la permutacion para la copia del vectorFilaFechas en vectorColumna, sirviendo este como buffer
+				datosATrabajar->vectorColumna[j] = datosATrabajar->vectorFila[j];
+				datosATrabajar->vectorFila[j] = datosATrabajar->vectorFila[j+1];
+				datosATrabajar->vectorFila[j+1]= datosATrabajar->vectorColumna[j];
+			}
+		}
+	}
+}
+// Se saca un error si se pone mal el signo de mayor o menor
+else{
+	printf("That is not one of the two options sugested\n");
+	return;
+}
+// ComprobaciÃ³n de los datos con sus fechas correspondientes 
+printf("After sort: \n");
+for (i= 0; i < datosATrabajar->numColumnas-1; i++){
+	printf("%s  %.6f \n", datosATrabajar->vectorFila[i],vectorAOrdenar[i]);
+}
+}
+ ```
+
+Estas funciones que hemos tratado son necesarias para el desarrollo del trabajo y son usadas constantemente a lo largo del mismo, principalmente haremos uso de getVectorByName pero todas son de extrema importancia. A continuación se encuentra la explicación de las funciones que sirven para trabajar con los valores numéricos obtenidos.
+
+Media y varianza, dos datos que al tratar con muchos números son extremamente necesarios en todos los casos
+```
+float media(struct datosMatriz *datosATrabajar, double* Vector)//funcion calculo de una media
+{
+  int i;/*valor unico*/
+  float j = Vector[0], resultado;/*sumatorio de los valores*/
+  for(i=0; i<datosATrabajar->longitudIntervalo ; i++)
+  {
+	j=j+Vector[i];
+  }
+  resultado =(float)(j)/(float)(datosATrabajar->longitudIntervalo);/*n es el tamaÃ±o del vector , osea , el numero de valores, se divide entre el sumatorio para obtener resultado , oesa la media*/
+  return resultado;
+}
+```
+```
+float varianza(struct datosMatriz *datosATrabajar, double* Vector)
+{
+  double* vectorFila;
+  int i;
+  float resultado , sum=0;
+  for(i=0 ; i<datosATrabajar->longitudIntervalo ; i++)
+  {
+    sum = sum + ((Vector[i]-media(datosATrabajar, Vector)) * (Vector[i]-media(datosATrabajar, Vector)));//sumatorio del valor menos la media al cuadrado
+  }
+  resultado = sum / datosATrabajar->longitudIntervalo;//se divide lo anterior para conseguir resultado osea la varianza desesada
+  return resultado;
+}
+```
+
+Energía total, un dato que siempre que se trate de gasto energético es de extrema importancia
+```
+float engtot(struct datosMatriz *datosATrabajar,double* Vector) //energia total generada a lo largo del tiempo
+{
+  int i;
+  float resultado = Vector[0];
+  for(i=1 ; i<datosATrabajar->longitudIntervalo ; i++)
+  {
+    resultado = resultado +  Vector[i]; //simplemente un sumatorio de la energia para encontrar la energia total
+  }
+  return resultado;
+}
+```
+
+Recta de regresión y predicciones futuras, pensamos que seria bastante útil hacer uso de la varianza para hacer una posible estimación del gasto energético en un futuro.
+```
+void regresion(struct datosMatriz *datosATrabajar, double* Vector)//calcula la recta de regresion de una fila de datos usando la media la varianza y la covarianza(hay que hacer la covarianza aun) para usando esa recta hacer una estimacion de lo que podria ser un valor futuro
+{//en regresion hay que introducir tres datos , el primer vector (y) es el valor energÃ©tico , el segundo vector son los dias o fechas en los que ocurren esos valores , las fechas se hacen como numeros enteros para facilitar los calculos .
+  double vectorFecha[datosATrabajar->longitudIntervalo] ;
+  int r=0;
+  for(r=0; r<datosATrabajar->longitudIntervalo; r++)
+  {
+  	vectorFecha[r]=r+1; //aqui se crea el vector de la fecha , cada nuevo valor de r corresponde a un mes , se numera los meses (mas 1 , 2 , ...) para facilitar los calculos , mas tarde se usa en otros calculos asique por conveniencia evitamos el valor 0 ya que no se puede dividir por cero
+  }
+  float b, x;
+  //aqui calculo la covarianza poruque por ahora solo la usamos en esta funcion y es complicado hacerlo con una funcion ya que tiene dos vectores, aqui uno de esos vectores no es variable asique es mas facil
+  int i;
+  float covarianza , sum=0;//la covarianza no tiene funcion porque solo se usa aqui , porloque hacemos el calculo de la covarianza para obtener la recta de regresion
+  for(i=0 ; i<datosATrabajar->longitudIntervalo ; i++)
+  {
+    sum = sum + ((Vector[i]-media(datosATrabajar, Vector)) * (vectorFecha[i]-media1(vectorFecha)));
+  }
+  covarianza = sum / datosATrabajar->longitudIntervalo; 
+  
+  b = (covarianza)/(varianza1(vectorFecha)); 
+  printf("La recta de regresion tiene la forma : y= %f + %f * (x-%f) , ahora , dame un numero entero positivo , ese numero representara la cantidad de meses despues del ultimo mes registrado y hara una estimacion para ese mes. Pero cuanto mayor sea el numero , mayor sera el error\n", media(datosATrabajar, Vector), b, media1(vectorFecha));
+  int num_meses;
+  scanf("%i",&num_meses);
+  float error ,estimacion;
+  
+  estimacion = media(datosATrabajar, Vector) + b * (((datosATrabajar->longitudIntervalo)+num_meses)-media(datosATrabajar, vectorFecha));  
+  error = covarianza / (varianza(datosATrabajar, Vector) * varianza1(vectorFecha));
+  printf("Podemos hacer una estimacion para los primeros meses despues de los medidos: despues de %i meses , estimamos:%f . El coeficiente de correlacion lineal (precision) de estos datos es: %f \n",num_meses, estimacion, error);
+}
+```
+
+Gráfica, ya que estamos tratando con un gran número de datos, pensamos que seria bastante cómodo si pudiésemos ver la diferencia de consumo de una forma más visual
+```
+void grafica(struct datosMatriz *datosATrabajar, double* Vector){//funcion para expresar de forma grÃ¡fica los resultados numÃ©ricos
+	int i, longitud;	
+	double maximo, minimo;	
+	
+	int j, division;
+    obtenerMaximoMinimo(&datosATrabajar, Vector, &maximo, &minimo);
+    if (minimo<0){
+    	minimo = minimo*(-1);
+	}
+	division = minimo/50;
+	longitud = sizeof(Vector) / sizeof (Vector[0]);
+	for (i=0; i<datosATrabajar->longitudIntervalo; i++){
+		if (Vector[i] < 0){
+			Vector[i] = Vector[i]*(-1);
+		}
+	//de esta forma hacemos que cada '-', que es de lo que esta formada la grafica represente 1/40 parte del valor minimo
+		int nveces = Vector[i]/division;
+		for(j=0; j<nveces; j++){ //bucle para imprimir la grafica
+			printf("-");
+			
+			if(j==(nveces-1)){//cuando el vector se acaba hay que aÃ±adir un \0
+				printf("\n");
+			}
+		}
+	}
+}
+```
+Función para imprimir en un archivo el vector que hayas utilizado
+
+```
+void imprimirVectorEnArchivo(struct datosMatriz *datosATrabajar, double* Vector, const char* nombreArchivo) {
+    FILE* archivo = fopen(nombreArchivo, "w");
+    if (archivo == NULL) {
+	    //en caso de que el archivo no se pueda abrir informarÃ¡ del error
+        printf("No se pudo abrir el archivo.\n");
+        return;
+    }
+    
+    fprintf(archivo, "El vector es: ");
+    int i;
+    int longitud = sizeof(Vector) / sizeof (Vector[0]);
+    for (i = 0; i < datosATrabajar->longitudIntervalo; i++) {
+	    //recorre el vector
+        fprintf(archivo, "%f ", Vector[i]);
+	    //lo imprime en el archivo
+    }
+    fprintf(archivo, "\n");
+    
+    fclose(archivo);
+//cerramos el archivo
+	       printf("\nEl vector se ha escrito correctamente en el archivo.\n");
+	//informamos que se ha impreso correctamente el vector
+}
+```
+Máximo y mínimo, siempre es útil poder comparar el mayor gasto con el menor
+```
+void obtenerMaximoMinimo(struct datosMatriz *datosATrabajar, double* Vector, double *maximo, double *minimo) {
+    *maximo = Vector[0];
+    *minimo = Vector[0];
+    int i;
+
+    for (i = 1; i < datosATrabajar->longitudIntervalo; i++) {
+        if (Vector[i] > *maximo) {
+            *maximo = Vector[i];
+        }
+        if (Vector[i] < *minimo) {
+            *minimo = Vector[i];
+        }
+    }
+}
+```
