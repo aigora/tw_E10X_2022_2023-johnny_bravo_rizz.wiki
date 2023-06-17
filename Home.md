@@ -14,7 +14,9 @@ Si queremos trabajar con un intervalo mensual o una fecha concreta necesitamos e
  
 Tras seleccionar la fecha correctamente hay que escribir exportación, importación o saldo dependiendo del tipo de dato con el que deseemos trabajar para finalmente, elegir que es lo que queremos hacer con los datos escogidos.
 
+
 **Explicación del código**
+
 
 Cabe recalcar que el por qué del código esta explicado dentro del mismo.
 
