@@ -528,7 +528,7 @@ En este caso, se imprimirá en pantalla solamente las partes relevantes (en este
 		}
 ```
 ### 2.4. Modificación de los datos del archivo
-En este caso, se imprimirá en pantalla solamente las partes relevantes (en este caso, los contenidos de datosATrabajar.matrizDatos), con cada fila separada y con las posiciones dentro de la matriz de cada uno de los valores.
+Esta parte comienza abriendo el archivo elegido al principio para lectura
 ```
 	    case 6:{
 			FILE *fileRead;
@@ -553,7 +553,9 @@ En este caso, se imprimirá en pantalla solamente las partes relevantes (en este
 					fileRead = fopen("Archivo6.csv", "r");
 					break;
 			}
-
+```
+A continuación, se pregunta al usuario si desea plasmar las modificaciones en el mismo archivo o generar una copia. En el caso de modificar el archivo, se crea un archivo temporal que sustituirá al original, y si desea uno nuevo, se le pregunta el nombre y se crea el archivo en formato .csv
+```
 	    	char input[10];
 	    	FILE *fileWrite;
 	    	printf("\n Deseas modificar el archivo (1) o imprimir los cambios en un nuevo fichero(2)?\n");
@@ -582,6 +584,9 @@ En este caso, se imprimirá en pantalla solamente las partes relevantes (en este
 				printf("\nUno de los parametros no es correcto\n");
 				continue;
 				}
+```
+Una vez que se han creado los archivos, se pide al usuario el dato exacto que desea modificar pidiendo la fila y columna de dicho dato, con la comprobación si ambas son correctas, y devolviendo un error en el caso de no serlo, y eliminando el archivo temporal en el caso de que esto pase
+```
 			// Se pide la fila que desea
     		printf("\nIntroduce la fila deseada:\n");
 	    	int tipoElectricidad2;
@@ -610,7 +615,11 @@ En este caso, se imprimirá en pantalla solamente las partes relevantes (en este
 			int filaDeseada = getNumberFromName(&datosATrabajar, inputDataSelect)/31;
 			double validacionExacto = getExactValueFromMatrix(&datosATrabajar,inputDataSelect,inputYearInicio);
 			int pruebaDecimales = 1;
+```
+Si la funcion ha devuelto un valor, se le enseña al usuario, y se le pregunta cual desea que sea el valor que lo sustituirá. En el caso de que el usuario quiera que el valor sea 0, deberá escribir el caracter '-'. 
+```
 			if (validacionExacto){
+
 				printf("\nEl valor deseado de la columna %s y fila %s es %.6f\n",inputYearInicio,inputDataSelect ,getExactValueFromMatrix(&datosATrabajar,inputDataSelect,inputYearInicio));
 				printf("\nIntroduce el nuevo valor que deseas que posea(separa decimales con un punto, y si deseas que el valor sea 0, escribe '-'): ");
 				char numero[30];
@@ -628,6 +637,9 @@ En este caso, se imprimirá en pantalla solamente las partes relevantes (en este
 				//while(fgets(fila,sizeof(fila),fileRead)){
 				int columna;
 				int numFila = 0;
+```
+Una vez que se ha conseguido el valor, se comienza a leer el archivo de lectura, y se copian las filas hasta que se llegue a la fila deseada, en la cual se van plasmando los contenidos de la matriz de la estructura entre comillas y con una coma antes, hasta que se llega al dato que se ha cambiado, que se introduce de la misma manera. Una vez llegado al final de la linea, se escribe un "\n" en el archivo
+```
 				while(fgets(fila,sizeof(fila),fileRead)){
 				printf("\n%s\n", fila);
 				if (numFila == filaDeseada + filasAntesDatos){
@@ -649,6 +661,9 @@ En este caso, se imprimirá en pantalla solamente las partes relevantes (en este
 				}
 				fclose(fileRead);
 				fclose(fileWrite);
+```
+Una vez terminada la copia, si se ha decidido eliminar el archivo original, se elimina y se cambia el nombre del temporal al del archivo correspondiente
+```
 				if (input[0] == '1'){
 					switch (inputArchivo[0])
 						{
@@ -714,6 +729,9 @@ En este caso, se imprimirá en pantalla solamente las partes relevantes (en este
 							break;
 						}
 				}
+```
+Para finalizar los cambios, se cierra el programa, y al reiniciar, los cambios podrán volver a ser indexados para su posterior trato
+```
 				printf("Modificacion del archivo con exito, por favor reinicie el programa\n");
 				return 0;
 			}
@@ -724,13 +742,6 @@ En este caso, se imprimirá en pantalla solamente las partes relevantes (en este
 				}
 				continue;
 			}
-				// Reinicio de las variables input
-			int i;
-			for (i = 0; i < 40; i++){
-				inputDataSelect[i] = '\0';
-				inputYearInicio[i] = '\0';
-			}
-			continue;
 		}
 		case 7:{
 	    free(matrizDatos);
@@ -744,6 +755,10 @@ En este caso, se imprimirá en pantalla solamente las partes relevantes (en este
 	    	printf("\nIntentalo otra vez");
 			continue;
 		}
+```
+## 3. Obtencion de los vectores segmento o fila
+Si la longitud del intervalo no es 1 (se ha elegido dos veces la misma fecha) o es menor que una (las fechas están en el orden incorrecto), se enseñan al usuario las posibles fechas a elegir, y de la que se elija, se ejecuta spliceVector() (longitud < numColumnas - 1) o getVectorByNum() (longitud == numColumnas - 1). 
+```
 	}
 	if(sizeIntervalo != 1){
 		// Solo se pide fila si no se ha elegido una fecha con anterioridad
@@ -798,6 +813,11 @@ En este caso, se imprimirá en pantalla solamente las partes relevantes (en este
 	}
 	while(opcion2)
 	{ 
+```
+## 4. Eleccion de la tarea
+Una vez que se posee el vector deseado, se pregunta al usuario que tarea desea realizar con el vector, y en el caso de que se haya equivocado, que escriba Back en el terminal. Cada funcion está explicada de manera independiente en el apartado de funciones
+```
+
 		printf("\n\nElige una tarea(Escribe el numero): (Para volver atras, escribe Back) \n");
     		int tarea;
 		// Se muestran todos los contenidos de vectorFuncionalidades
