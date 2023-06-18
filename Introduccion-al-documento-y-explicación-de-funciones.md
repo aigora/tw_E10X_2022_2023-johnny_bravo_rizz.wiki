@@ -210,33 +210,6 @@ for (i= 0; i < datosATrabajar->numColumnas-1; i++){
 }
 }
  ```
-### 1.6 imprimirVectorEnArchivo()
-Función para imprimir en un archivo externo el vector que hayas utilizado. Se llamará al final de ciertas operaciones
-```
-void imprimirVectorEnArchivo(struct datosMatriz *datosATrabajar, double* Vector, const char* nombreArchivo) {
-    FILE* archivo = fopen(nombreArchivo, "w");
-    if (archivo == NULL) {
-	    //en caso de que el archivo no se pueda abrir informarÃ¡ del error
-        printf("No se pudo abrir el archivo.\n");
-        return;
-    }
-    
-    fprintf(archivo, "El vector es: ");
-    int i;
-    int longitud = sizeof(Vector) / sizeof (Vector[0]);
-    for (i = 0; i < datosATrabajar->longitudIntervalo; i++) {
-	    //recorre el vector
-        fprintf(archivo, "%f ", Vector[i]);
-	    //lo imprime en el archivo
-    }
-    fprintf(archivo, "\n");
-    
-    fclose(archivo);
-//cerramos el archivo
-	       printf("\nEl vector se ha escrito correctamente en el archivo.\n");
-	//informamos que se ha impreso correctamente el vector
-}
-```
 ## 2.FUNCIONES NUMÉRICAS
 ### 2.1 Media
 ```
