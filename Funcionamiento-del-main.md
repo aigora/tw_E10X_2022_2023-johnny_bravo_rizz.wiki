@@ -1,5 +1,5 @@
 El archivo main tira de todas las funciones descritas con anterioridad, y se divide en dos fragmentos fundamentales, el indexado de los datos del archivo en la matriz matrizDatos y el menú de manipulación de dichos datos
-### INDEXADO DE DATOS
+# ### INDEXADO DE DATOS
 ##1. Decision del archivo a elegir
 El programa está programado de tal manera que se puede utilizar cualquira de los ficheros en la web de la red electrica en formato csv. En este caso, se han seleccionado 9 al azar pero podrían ser los que hiciera falta.
 Se les aplican correcciones de lineas antes y despues de datos para eliminar rellenos y filas sin datos y conseguir dimensiones exactas.
@@ -183,7 +183,7 @@ Tras realizar las comprobaicones iniciales, se comienza a llamar en un for loop 
 Dentro de cada fila, se realiza una comprobacion caracter a caracter, diferenciandose 3 casos fundamentales:
 - Si el caracter es ',': Se comprueba si está dentro de un numero decimal con la variable floatElement, y si esta variable tiene valor 0 (está fuera de un float), se copia el array element dentro de la celda que le corresponda y se vacía para posterior uso
 - Si el caracter es '"': Se hace flip a la variable floatElement para simbolizar que se ha entrado o salido de un numero decimal
-- Si el caracter no es ninguna de las dos: Se almacena en el array element, a la espera de una coma para almacenarlo en la matriz
+- Si el caracter no es ninguna de las dos: Se almacena en el array element, a la espera de una coma para almacenarlo en la matriz. En el caso de detectarse un valor fuera de ASCII (en nuestro caso serán siempre tildes), se corrige a su valor correspondiente sin tilde.
 
 ```
         for (letra = 0; almacenFila[letra] != '\0'; letra++){
@@ -291,7 +291,8 @@ Dentro de cada fila, se realiza una comprobacion caracter a caracter, diferencia
 
 fclose(elementSeparation); 
 ```
-
+### PREPARACION DE LOS DATOS PARA EL MENÚ
+## 1. 
 Despues tenemos la parte en la que se preparan los datos para poder trabajar con ellos
 ```rowNumber -= filasAntesDatos;
 // Declaramos una estructura donde meteremos informacion util sobre la matrizzz
