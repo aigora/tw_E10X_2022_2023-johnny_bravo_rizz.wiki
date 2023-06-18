@@ -3,7 +3,8 @@ Bienvenido a la wiki de nuestro programa, empezaremos explicando como se usa est
 
 Al ejecutar el programa, lo primero que nos pedirá va a ser que elijamos con que archivo queremos trabajar y para seleccionarlo tendremos que escribir 1, 2 o 3 dependiendo del archivo.
 
-![image](https://github.com/aigora/tw_E10X_2022_2023-johnny_bravo_rizz/assets/131250012/d14d0543-28a2-495b-804c-986458ae7a78)
+![image](https://github.com/aigora/tw_E10X_2022_2023-johnny_bravo_rizz/assets/131250012/ff460c82-0b99-4e63-9bdb-43b635d32cdc)
+
 
 Despues de esto nos preguntará con que datos queremos trabajar y para seleccionar cualquiera de estas formas deberemos escribir el número asignado.
 
