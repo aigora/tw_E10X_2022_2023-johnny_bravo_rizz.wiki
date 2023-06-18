@@ -771,6 +771,36 @@ Una vez terminada la copia, si se ha decidido eliminar el archivo original, se e
 								return 1;
 							}
 							break;
+						case '7':
+							if (remove("Archivo7.csv") != 0) {
+								printf("Error deleting file");
+								return 1;
+							}
+							if (rename("temp.csv", "Archivo7.csv") != 0) {
+								printf("Error renaming file");
+								return 1;
+							}
+							break;
+						case '8':
+							if (remove("Archivo8.csv") != 0) {
+								printf("Error deleting file");
+								return 1;
+							}
+							if (rename("temp.csv", "Archivo8.csv") != 0) {
+								printf("Error renaming file");
+								return 1;
+							}
+							break;
+						case '9':
+							if (remove("Archivo9.csv") != 0) {
+								printf("Error deleting file");
+								return 1;
+							}
+							if (rename("temp.csv", "Archivo9.csv") != 0) {
+								printf("Error renaming file");
+								return 1;
+							}
+							break;
 						}
 				}
 ```
@@ -779,20 +809,15 @@ Para finalizar los cambios, se cierra el programa, y al reiniciar, los cambios p
 				printf("Modificacion del archivo con exito, por favor reinicie el programa\n");
 				return 0;
 			}
-			else{
-				printf("El espacio vale 0, está vacío o uno de los parametros no es correcto");
-				if (input[0] == '1'){
-					remove("temp.csv");
-				}
-				continue;
+				// Reinicio de las variables input
+			int i;
+			for (i = 0; i < 40; i++){
+				inputDataSelect[i] = '\0';
+				inputYearInicio[i] = '\0';
 			}
+			continue;
 		}
 		case 7:{
-	    free(matrizDatos);
-	    free(datosATrabajar.vectorFila);
-	    free(datosATrabajar.vectorFilaFechas);
-	    free(datosATrabajar.vectorColumna);
-        free(datosATrabajar.vectorColumnaTitulos);
 	    return 0;
 	    }
 	    default:{
@@ -855,13 +880,12 @@ Si la longitud del intervalo no es 1 (se ha elegido dos veces la misma fecha) o 
 		continue;
 	}
 	}
-	while(opcion2)
-	{ 
 ```
 ## 4. Eleccion de la tarea
 Una vez que se posee el vector deseado, se pregunta al usuario que tarea desea realizar con el vector, y en el caso de que se haya equivocado, que escriba Back en el terminal. Cada funcion está explicada de manera independiente en el apartado de funciones
 ```
-
+	while(opcion2)
+	{ 
 		printf("\n\nElige una tarea(Escribe el numero): (Para volver atras, escribe Back) \n");
     		int tarea;
 		// Se muestran todos los contenidos de vectorFuncionalidades
@@ -951,9 +975,27 @@ Una vez que se posee el vector deseado, se pregunta al usuario que tarea desea r
 	    					printf("Choose another option\n");				 
 							continue;
 						}
-	    				sortVector(&datosATrabajar, vectorFila, '>');
-	     	   			break;
-	         		}
+						printf("\nQuieres ordenarlos de menor a mayor (1) o de mayor a menor (2)?");
+						char input123[10];
+						fgets(input123,sizeof(input123),stdin);
+						printf("\n");
+						if(input123[0] == '1'){
+	    				sortVector(&datosATrabajar, vectorFila, '>',inputYearInicio);
+	     	   			}
+	     	   			else if(input123[0] == '2'){
+						sortVector(&datosATrabajar, vectorFila, '<',inputYearInicio);	
+						}
+						else{
+						printf("Not one of the options");
+						continue;
+						}	
+						
+						int i;
+						for(i = 0; input123[i] != '\0'; i++){
+							input123[i] = '\0';
+						}
+						break;
+	         			}
 	         		default:
 	         		{	
 					printf("Choose another option\n");				 
@@ -961,8 +1003,7 @@ Una vez que se posee el vector deseado, se pregunta al usuario que tarea desea r
 					}
 						 
     	    	}
-		}
-```
+		}```
 Al final de cada iteración, se vacian los arrays de input para evitar inputs erroneos
 ```
 int i;
