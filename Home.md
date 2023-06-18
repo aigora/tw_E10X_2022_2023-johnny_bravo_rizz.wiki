@@ -26,7 +26,7 @@ La siguiente función es la que usamos para obtener un dato numérico con el que
 ```
 int getNumberFromName (struct datosMatriz *datosATrabajar, char* peticion){
 int filas, columnas, letra, sizeOfVector;
-// InicializaciÃ³n de los valores que alojarÃ¡n lo que buscamos
+// Inicialización de los valores que alojarán lo que buscamos
 int columnaDeseada = 0;
 int filaDeseada = 0;
 // Iteramos el vector vectorColumnaTitulos a ver si hay algun match, y si lo hay, lo returneamos multiplicado por un primo (31) para diferenciarlo de las columnas
@@ -43,7 +43,7 @@ for (filas = 0; filas < datosATrabajar->numFilas; filas++){
 			return (filaDeseada)*31;;  // Strings are equal
 	    }  // Strings are not equal
 	}
-// Si no se ha encontrado un match en los titulos, se prueba con el vector vectorFilaFechas, y se devolverÃ¡ la columna multiplicada por un primo (29)
+// Si no se ha encontrado un match en los titulos, se prueba con el vector vectorFilaFechas, y se devolverá la columna multiplicada por un primo (29)
 if (!filaDeseada){
 	for (columnas = 0; columnas < datosATrabajar->numColumnas - 1; columnas++){
 	letra = 0;
@@ -69,27 +69,26 @@ Esta función servirá para obtener un vector fila o columna, dependiendo del da
 ```
 int getVectorByName (struct datosMatriz *datosATrabajar, char* peticion, double* vectorPeticion){
 int sizeOfVector, alojamientoVector, deseo;
-// deseo almacena el return de la funciÃ³n getVectorByName, y saca un error si se ha devuelto un valor 0
+// deseo almacena el return de la función getVectorByName, y saca un error si se ha devuelto un valor 0
 deseo = getNumberFromName(datosATrabajar, peticion);
 if (!deseo){
 	printf("\nPrueba otra vez por favor\n");
 	return 0;
 }
-// Si la divisiÃ³n por modulo de deseo entre 31 da 0, es que se ha devuelto una fila	
+// Si la división por modulo de deseo entre 31 da 0, es que se ha devuelto una fila	
 if (!(deseo%31)){
 	int filaDeseada = deseo/31;
 	printf("Fila deseada: %i\n\n", filaDeseada);
-	// Se obtiene el tamaÃ±o del vector completo consultando la estructura datosATrabajar
+	// Se obtiene el tamaño del vector completo consultando la estructura datosATrabajar
 	sizeOfVector = datosATrabajar->numColumnas;	
 	for(alojamientoVector = 1; alojamientoVector < sizeOfVector; alojamientoVector++){	
 		vectorPeticion[alojamientoVector - 1] = strtof(datosATrabajar->matriz[filaDeseada][alojamientoVector], NULL);
 		printf("%.6f %i\n",vectorPeticion[alojamientoVector - 1], alojamientoVector);
 	}
-	// Parte de luis
 	return filaDeseada;
 }
 
-// Si la divisiÃ³n por modulo de deseo entre 29 da 0, es que se ha devuelto una columna	
+// Si la división por modulo de deseo entre 29 da 0, es que se ha devuelto una columna	
 else if (!(deseo%29)){
 	int columnaDeseada = deseo/29;
 	printf("Columna deseada: %i\n\n", columnaDeseada);
@@ -100,7 +99,7 @@ else if (!(deseo%29)){
 		printf("%.6f %i\n",vectorPeticion[alojamientoVector - 1], alojamientoVector);
 	}
 }
-// En caso de que no sea ninguna, se devuelve un erro de ortografÃ­a
+// En caso de que no sea ninguna, se devuelve un erro de ortografía
 else{
 	printf("\nNo se ha encontrado un match, por favor prueba de nuevo\n");
 	return -1;
@@ -131,7 +130,7 @@ Esta es la función que usamos para obtener una parte de la matriz de datos en f
 
 ```
 int getSpliceOfVector (struct datosMatriz *datosATrabajar, char* inicioSplice, char* finSplice, char* filaSpliced, double* vectorSpliced){
-	// declaramos los puntos de inicio y fin del splice con la funciÃ³n getNumberFromName
+	// declaramos los puntos de inicio y fin del splice con la función getNumberFromName
 	int fechaInicio = getNumberFromName(datosATrabajar, inicioSplice)/29;
 	int fechaFinal = getNumberFromName(datosATrabajar, finSplice)/29;
 	// Sacamos la fila que vamos a splicear
@@ -142,7 +141,7 @@ int getSpliceOfVector (struct datosMatriz *datosATrabajar, char* inicioSplice, c
 		vectorSpliced[fila - fechaInicio] = strtof(datosATrabajar->matriz[intfilaSpliced][fila], NULL);
 		printf("\n%.6f %i\n",vectorSpliced[fila - fechaInicio], fila);
 	}
-// devolvemos el valor de la fila spliceada para procesamiento posterior con el menÃº
+// devolvemos el valor de la fila spliceada para procesamiento posterior con el menú
 return intfilaSpliced;
 }
 ```
@@ -156,7 +155,7 @@ int i, j, letra;
 double temporalStore;
 char buffer;
 char temporalDateStore[30];
-// ComprobaciÃ³n del vector antes de la ordenaciÃ³n
+// Comprobación del vector antes de la ordenación
 printf("Before sort: \n");
 for (i= 0; i < datosATrabajar->numColumnas - 1; i++){
 	datosATrabajar->vectorFila[i] = datosATrabajar->vectorFilaFechas[i];
@@ -164,7 +163,7 @@ for (i= 0; i < datosATrabajar->numColumnas - 1; i++){
 	printf("%.6f\n", vectorAOrdenar[i]);
 }
 printf("\n");
-// ImplementaciÃ³n de un algoritmo de ordenacion que ordena tanto el contenido de la fila como una copia de sus posiciones en fechas
+// Implementación de un algoritmo de ordenacion que ordena tanto el contenido de la fila como una copia de sus posiciones en fechas
 if (mayorOMenor == '<'){
 	for (i= 0; i < datosATrabajar->numColumnas-2; i++){
 		for (j= 0; j < datosATrabajar->numColumnas-2-i;j++){
@@ -202,7 +201,7 @@ else{
 	printf("That is not one of the two options sugested\n");
 	return;
 }
-// ComprobaciÃ³n de los datos con sus fechas correspondientes 
+// Comprobación de los datos con sus fechas correspondientes 
 printf("After sort: \n");
 for (i= 0; i < datosATrabajar->numColumnas-1; i++){
 	printf("%s  %.6f \n", datosATrabajar->vectorFila[i],vectorAOrdenar[i]);
@@ -222,7 +221,7 @@ float media(struct datosMatriz *datosATrabajar, double* Vector)//funcion calculo
   {
 	j=j+Vector[i];
   }
-  resultado =(float)(j)/(float)(datosATrabajar->longitudIntervalo);/*n es el tamaÃ±o del vector , osea , el numero de valores, se divide entre el sumatorio para obtener resultado , oesa la media*/
+  resultado =(float)(j)/(float)(datosATrabajar->longitudIntervalo);/*n es el tamaño del vector , osea , el numero de valores, se divide entre el sumatorio para obtener resultado , o sea la media*/
   return resultado;
 }
 ```
