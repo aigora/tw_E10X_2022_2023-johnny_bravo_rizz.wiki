@@ -1003,7 +1003,8 @@ Una vez que se posee el vector deseado, se pregunta al usuario que tarea desea r
 					}
 						 
     	    	}
-		}```
+		}
+```
 Al final de cada iteración, se vacian los arrays de input para evitar inputs erroneos
 ```
 int i;
