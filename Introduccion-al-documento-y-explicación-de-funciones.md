@@ -5,18 +5,23 @@ Este programa es principalmente un indexador generico de csv, programado entorno
 
 Al iniciar el programa, se nos enseñará una serie de archivos que están preparados para su uso. El programa podría trabajar con un numero indefinido de archivos de la web de red electrica española, pero 9 nos ha parecido un numero suficiente.
 
-
+![](https://github.com/aigora/tw_E10X_2022_2023-johnny_bravo_rizz/blob/master/images/foto1.PNG)
 
 Tras elegir el archivo, se indexará de manera automatica, y se nos ofrecerán una serie de opciones para trabajar con los datos
 
-
+![](https://github.com/aigora/tw_E10X_2022_2023-johnny_bravo_rizz/blob/master/images/foto2.PNG)
 
 Si queremos trabajar con un intervalo mensual o una fecha concreta se nos ofrecerán las opciones que tenemos disponibles en funcion del archivo, y al escribirlas, podremos trabajar con ellas, sin necesidad de conocer su posicion relativa en la tabla.
 
-
+![](https://github.com/aigora/tw_E10X_2022_2023-johnny_bravo_rizz/blob/master/images/foto3.PNG)
  
-Tras seleccionar la fecha correctamente, podremos también trabajar con cualquiera de las filas del archivo, y como se explicará más adelante, aplicarle una serie de funciones que hemos desarrollado
+Tras seleccionar la fecha correctamente, podremos también trabajar con cualquiera de las filas del archivo, que se desplegarán a elegir por el usuarop
 
+![](https://github.com/aigora/tw_E10X_2022_2023-johnny_bravo_rizz/blob/master/images/foto4.PNG)
+
+Por último, y como se explicará más adelante, saldrá un menú para aplicar una serie de funciones que hemos desarrollado
+
+![](https://github.com/aigora/tw_E10X_2022_2023-johnny_bravo_rizz/blob/master/images/foto5.PNG)
 
 # Explicación del código
 ## 1.FUNCIONES DE TRATA DE DATOS
