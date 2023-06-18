@@ -1,6 +1,6 @@
 El archivo main tira de todas las funciones descritas con anterioridad, y se divide en dos fragmentos fundamentales, el indexado de los datos del archivo en la matriz matrizDatos y el menú de manipulación de dichos datos
-# ### INDEXADO DE DATOS
-##1. Decision del archivo a elegir
+# INDEXADO DE DATOS
+## 1. Decision del archivo a elegir
 El programa está programado de tal manera que se puede utilizar cualquira de los ficheros en la web de la red electrica en formato csv. En este caso, se han seleccionado 9 al azar pero podrían ser los que hiciera falta.
 Se les aplican correcciones de lineas antes y despues de datos para eliminar rellenos y filas sin datos y conseguir dimensiones exactas.
 ```
