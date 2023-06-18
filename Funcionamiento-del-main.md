@@ -1,4 +1,8 @@
-Primero de todo se encuentra esta parte que sirve para la selección del archivo que queremos tratar 
+El archivo main tira de todas las funciones descritas con anterioridad, y se divide en dos fragmentos fundamentales, el indexado de los datos del archivo en la matriz matrizDatos y el menú de manipulación de dichos datos
+### INDEXADO DE DATOS
+##1. Decision del archivo a elegir
+El programa está programado de tal manera que se puede utilizar cualquira de los ficheros en la web de la red electrica en formato csv. En este caso, se han seleccionado 9 al azar pero podrían ser los que hiciera falta.
+Se les aplican correcciones de lineas antes y despues de datos para eliminar rellenos y filas sin datos y conseguir dimensiones exactas.
 ```
 	char inputArchivo[40];
 	int filasAntesDatos, filasDespuesDatos;
@@ -48,7 +52,10 @@ Primero de todo se encuentra esta parte que sirve para la selección del archivo
 			printf("Not one of the options, please restart the program");
 			return 0;
 	}
-
+```
+## 2. DETERMINACION DE LAS DIMENSIONES DE LA MATRIZ
+Los datos del archivo, para facilitar su uso, se almacenan en una matriz de strings, pero debido a que las dimensiones de dicha matriz varían segun el archivo, se realiza un proceso de medicion en el que se determina el numero de columnas contando las comas en la fila de fechas y el numero de filas mediante un bucle de fgets que finaliza cuando la funcion devuelva EOF
+```
     // variables para iniciar la lectura
     // Aqui se almacena toda la linea, maximo 1024 caracteres
     int sizeBuffer = 1024;
@@ -100,6 +107,10 @@ Primero de todo se encuentra esta parte que sirve para la selección del archivo
     fclose(dimensionsScout);
     free(pruebaDimensiones);
     // declaracion de la matriz con malloc
+```
+##3.Declaracion de la matriz con malloc
+Una vez que se poseen las dimensiones, se declara la matriz, aunque realmente se declara un vector de punteros triples (char***) que corresponden a las filas, cada puntero se asigna a un vector de punteros dobles (char**) que sería cada columna, y dentro de cada columna, se declara cada puntero como un vector de puntero char (char*) que se rellenará con los contenidos de la celda.
+```
     // Al ser un tensor (o vector de punteros a vectores de punteros hacia vectores de caracteres) Se tienen que declarar todos esos vectores por separado con su tipo de puntero correspondiente
     char*** matrizDatos = (char***)malloc(sizeof(char**)*rowNumber);
     // Este tensor es absolutamente variable, y se adapta a los contenidos del archivo 
@@ -120,8 +131,9 @@ Primero de todo se encuentra esta parte que sirve para la selección del archivo
             }
         }
 ```
-
-Más adelante tenemos un pequeño apartado que sirve para preparar el código haciendo por ejemplo, una sustitución de las letras con tildes por las mismas sin tildes para que se puedan leer.
+### INDEXADO DE LOS DATOS
+## 1.Inicio del indexado
+Antes de comenzar el indexado, se vuelve a abrir el archivo en modo lectura que se ha seleccionado, y se inicializan una serie de variables que servirán para separar los caracteres dentro del proceso de indexado
 ```
 char almacenFila[1024];
     FILE *elementSeparation;
@@ -156,6 +168,10 @@ char almacenFila[1024];
     rowNumber += 4;
     int isFirstComma = 1;
     // Se va mirando fila por fila lo que hay y se va almacenando en celdas de la matriz "matrizDatos"
+```
+## 2.PROCESO DE INDEXADO
+Tras realizar las comprobaicones iniciales, se comienza a llamar en un for loop hasta rowNumber(numero de filas de la matriz y con ello de filas utiles) a la funcion fgets para almacenarla en el vector char almacenFila.
+```
     for (fila = 0; fila < rowNumber; fila++) {
         column = 0;
         // Se almacena el contenido de la fila en almacenFila
@@ -163,6 +179,13 @@ char almacenFila[1024];
         letraElement = 0; 
         letra = 0;
         // Iteramos hasta el final de la linea (hasta que sale \0)
+```
+Dentro de cada fila, se realiza una comprobacion caracter a caracter, diferenciandose 3 casos fundamentales:
+- Si el caracter es ',': Se comprueba si está dentro de un numero decimal con la variable floatElement, y si esta variable tiene valor 0 (está fuera de un float), se copia el array element dentro de la celda que le corresponda y se vacía para posterior uso
+- Si el caracter es '"': Se hace flip a la variable floatElement para simbolizar que se ha entrado o salido de un numero decimal
+- Si el caracter no es ninguna de las dos: Se almacena en el array element, a la espera de una coma para almacenarlo en la matriz
+
+```
         for (letra = 0; almacenFila[letra] != '\0'; letra++){
             // si hay una doble coma, se considera que estás dentro de un decimal y la coma de dentro no la interpreta como separación de elementos sino como coma decimal
             if (almacenFila[letra] == '"'){
@@ -265,7 +288,7 @@ char almacenFila[1024];
             }
 	}
 }
-// Esta es la comprobación de que los datos se han guardado bien
+
 fclose(elementSeparation); 
 ```
 
