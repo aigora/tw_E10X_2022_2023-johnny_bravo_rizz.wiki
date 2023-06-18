@@ -108,7 +108,7 @@ Los datos del archivo, para facilitar su uso, se almacenan en una matriz de stri
     free(pruebaDimensiones);
     // declaracion de la matriz con malloc
 ```
-##3.Declaracion de la matriz con malloc
+## 3.Declaracion de la matriz con malloc
 Una vez que se poseen las dimensiones, se declara la matriz, aunque realmente se declara un vector de punteros triples (char***) que corresponden a las filas, cada puntero se asigna a un vector de punteros dobles (char**) que sería cada columna, y dentro de cada columna, se declara cada puntero como un vector de puntero char (char*) que se rellenará con los contenidos de la celda.
 ```
     // Al ser un tensor (o vector de punteros a vectores de punteros hacia vectores de caracteres) Se tienen que declarar todos esos vectores por separado con su tipo de puntero correspondiente
@@ -131,7 +131,7 @@ Una vez que se poseen las dimensiones, se declara la matriz, aunque realmente se
             }
         }
 ```
-### INDEXADO DE LOS DATOS
+# INDEXADO DE LOS DATOS
 ## 1.Inicio del indexado
 Antes de comenzar el indexado, se vuelve a abrir el archivo en modo lectura que se ha seleccionado, y se inicializan una serie de variables que servirán para separar los caracteres dentro del proceso de indexado
 ```
@@ -291,10 +291,26 @@ Dentro de cada fila, se realiza una comprobacion caracter a caracter, diferencia
 
 fclose(elementSeparation); 
 ```
-### PREPARACION DE LOS DATOS PARA EL MENÚ
-## 1. 
-Despues tenemos la parte en la que se preparan los datos para poder trabajar con ellos
-```rowNumber -= filasAntesDatos;
+# MENÚ
+## 1.Preparación de los datos para el menú
+Una vez que la matriz se ha indexado correctamente, se utilizará la estructura datosATrabajar para almacenar los datos relevantes, principalmente por comodidad a la hora de acceder a ellos dentro de las funciones correspondientes de manipulacion de vectores y así no tener que llamar a las variables de manera individual en cada funcion
+
+Esta estructura poseerá la siguiente lista de componentes
+```
+    int numColumnas; // Numero de columnas de la matriz
+    int numFilas; // Numero de filas de la matriz
+    char ***matriz; // Copia de la matriz indexada
+    char **vectorFilaFechas; // Vector que almacenará unicamente la primera fila, que contiene las fechas
+    char **vectorColumnaTitulos; // Vector que almacenará la primera columna, que contiene los titulos
+    char **vectorFila;
+    char **vectorColumna;
+// Estos dos vectores se utilizan principalmente para el manejo de datos dentro de las funciones, y sirven de buffer que evita redeclarar vectores de manera innecesaria
+    int longitudIntervalo; // Longitud del intervalo que se solicitará en el menú
+```
+Estos datos se declararán de manera dinámica acorde a la filosofia de este programa, por lo que la longitud de los vectores y dimensiones de la matriz copia serán siempre dinámicos
+```
+// Correccion del numero de columnas para meter en la estructura
+rowNumber -= filasAntesDatos;
 // Declaramos una estructura donde meteremos informacion util sobre la matrizzz
 struct datosMatriz datosATrabajar;
 // Almacenamos la matriz misma y sus dimensiones dentro de la estructura
@@ -335,8 +351,9 @@ for (fechaColumna = 1; fechaColumna < columnNumber; fechaColumna++){
     }
 };
 ```
-
-Finalmente tenemos la última y más extensa parte, en la que se encuentra el menú con todas sus respectivas partes
+## 2. USO DEL MENÚ
+Una vez preparados los datos, se puede comenzar a enunciar el menú. El menú será fundamentalmente una serie de while loops anidados bajo una serie de condiciones.
+Se declaran una serie de vectores y vectores que servirán para operarlo 
 ```
 int opcion1 = 0;
 int opcion;
@@ -344,10 +361,16 @@ int opcion2;
 char inputPeriodSelect[40], inputDataSelect[40], inputOperationSelect[40], inputFuncionalidadSelect[40], inputAnual[40];
 // Estos vectores servirán para almacenar las funcionalidades de nuestro grupo de manera clara y concisa
 int numeroTareas = 6;
+```
+El vector vectorFuncionalidades almacena todas las funcionalidades de nuestro programa (salvo ordenacion de vectores, que se explica posteriormente)
+```
 char vectorFuncionalidades[6][60] = {"Media","Varianza","Valor maximo y minimo", "Estimaciones futuras","Grafico","energia total"};
 // Inicialización del puntero hacia el vector que mas tarde será asignado con malloc 
 double* vectorFila;
 printf("\n\nBienvenido al menu del equipo Jhonny Bravo Rizz!\n");
+```
+El primero de los bucles solamente terminará si se cierra el programa, y será el que pregunte qué es lo que desea hacer el usuario con los datos
+```
 while(1)
 {
     // Reinicio de las variables y selección de la manera que se desean tratar los datos
@@ -362,6 +385,10 @@ while(1)
     int yearInicio, yearFinal, sizeIntervalo;
     int opcion = inputPeriodSelect[0] - '0';
     switch(opcion){
+```
+### 2.1. Obtencion de vectores segmento
+El usuario introducirá un mes inicial y un mes final de los ofrecidos en la lista, y con dichos datos, se traducirán a numero con la funcion getNumberFromName (explicada en funciones), y restandolos se obtendrá la longitud del intervalo deseado, que se almacenará en la estructura datosATrabajar para posterior uso. 
+```
     	case 1:
     	{
     		char inputYearInicio[40], inputYearFinal[40]; 
@@ -402,6 +429,10 @@ while(1)
 			}
 			break;
 		}
+```
+### 2.2. Obtencion de vectores fila completa
+Si el usuario desea la totalidad del vector fila, se asume que la longitud del intervalo es numColumnas - 1
+```
     	case 2:
     	{
     		// Se asume un intervalo total y se almacena en la estructura
@@ -409,6 +440,10 @@ while(1)
     		datosATrabajar.longitudIntervalo = sizeIntervalo;
     		break;
 		}
+```
+### 2.3. Obtención de valor concreto
+Se le preguntará al usuario de qué fila y columna desea el dato, luego se conseguirá el dato con la funcion getExactValueFromMatrix, y en el caso de que alguna de los dos inputs no se corresponda con una opcion, se devuelve un error y se vuelve al primer menú
+```
     	case 3:
     	{
 		// Se pide la fila que desea
@@ -452,6 +487,10 @@ while(1)
 			}
 			continue;
 		}
+```
+### 2.4. Obtención de vector columna
+En este caso, se le pedirá la fecha correspondiente a la columna que desee, y se obtendrá con getVectorByName. Para esta opcion, debido a que al funcion sortVector ordena junto a las fechas de los datos, dicha funcion no se muestra, pues carece de sentido ordenar cronologicamente datos de la misma fecha.
+```
 		case 4:{
 			// Se pide la fecha pedida, se asume valor de intervalo 1 y se almacena el tamaño del vector en la estructura
     		printf("\nIntroduce la fecha deseada:\n|| ");
@@ -469,6 +508,10 @@ while(1)
     		datosATrabajar.longitudIntervalo = datosATrabajar.numFilas-2;
 			break;
 		}
+```
+### 2.4. Print en pantalla de todo el archivo
+En este caso, se imprimirá en pantalla solamente las partes relevantes (en este caso, los contenidos de datosATrabajar.matrizDatos), con cada fila separada y con las posiciones dentro de la matriz de cada uno de los valores.
+```
 		case 5:{
 			printf("\n Las filas se encuentran separadas, con las posiciones de cada dato en el fichero al lado\n\n");
 			int prueba2=0;
@@ -483,6 +526,10 @@ while(1)
 			}
 			continue;
 		}
+```
+### 2.4. Modificación de los datos del archivo
+En este caso, se imprimirá en pantalla solamente las partes relevantes (en este caso, los contenidos de datosATrabajar.matrizDatos), con cada fila separada y con las posiciones dentro de la matriz de cada uno de los valores.
+```
 	    case 6:{
 			FILE *fileRead;
 			switch (inputArchivo[0])
