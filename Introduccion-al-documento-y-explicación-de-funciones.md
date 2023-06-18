@@ -19,7 +19,8 @@ Tras seleccionar la fecha correctamente, podremos también trabajar con cualquie
 
 
 # Explicación del código
-## 1. getNumberFromName()
+## 1.FUNCIONES DE TRATA DE DATOS
+### 1.1 getNumberFromName()
 Esta funcion es el pilar de la manera en la que se ejecuta nuestro código, y mediante consultar los datos de la estructura datosATrabajar (se explica en el apartado de la funcion main) es capaz de buscar en el archivo la fila o columna y devolverlas multiplicadas por un numero primo (29 si es una columna 31 si es fila) para que podamos diferenciar sus returns
 ```
 int getNumberFromName (struct datosMatriz *datosATrabajar, char* peticion){
@@ -63,7 +64,7 @@ return 0;
 
 }
 ```
-## 2. getVectorByName()
+### 1.2 getVectorByName()
 Esta función servirá para obtener un vector fila o columna, dependiendo del dato con el que trabaje, de números sobre los que trabajar. Junto a getSpliceOfVector() es una de las maneras en las que se extraerán los datos de la matriz principal. Mediante la funcion getNumberFromName, buscará la localización de la fila/columna, y indexará los datos en el vector que se le introduzca en formato double, returneando el valor de la fila/columna que haya obtenido
 
 ```
@@ -108,7 +109,7 @@ else{
 }
 
 ```
-## 3. getSpliceOfVector()
+### 1.3 getSpliceOfVector()
 Esta funcion permitirá almacenar en un vector segmentos de la totalidad del vector fila, dandole el inicio del splice y el fin, returneando la fila también y almacenandolo en un vector dado de formato double*
 ```
 int getSpliceOfVector (struct datosMatriz *datosATrabajar, char* inicioSplice, char* finSplice, char* filaSpliced, double* vectorSpliced){
@@ -129,7 +130,7 @@ int getSpliceOfVector (struct datosMatriz *datosATrabajar, char* inicioSplice, c
 return intfilaSpliced;
 }
 ```
-## 3. getExactValueFromMatrix()
+### 1.4 getExactValueFromMatrix()
 Esta función sirve para obtener un único valor numérico de un lugar de la matriz a partir de los nombres.
 ```
 double getExactValueFromMatrix(struct datosMatriz *datosATrabajar, char* tituloDeseado, char* fechaDeseada){
@@ -147,7 +148,7 @@ if (columnaDeseada){
 return 0;
 }
 ```
-## 4. sortVector()
+### 1.5 sortVector()
 Esta funcion adapta una variacion del algoritmo bublesort para ordenar los datos de un vector de cualquier tamaño o de mayor a menor o de menor a mayor junto con las fechas de dichos datos
 ```
 void sortVector (struct datosMatriz *datosATrabajar, double* vectorAOrdenar, char mayorOMenor)
@@ -209,10 +210,35 @@ for (i= 0; i < datosATrabajar->numColumnas-1; i++){
 }
 }
  ```
-
-Estas funciones que hemos tratado son necesarias para el desarrollo del trabajo y son usadas constantemente a lo largo del mismo, principalmente haremos uso de getVectorByName pero todas son de extrema importancia. A continuación se encuentra la explicación de las funciones que sirven para trabajar con los valores numéricos obtenidos.
-
-Media y varianza, dos datos que al tratar con muchos números son extremamente necesarios en todos los casos
+### 1.6 imprimirVectorEnArchivo()
+Función para imprimir en un archivo externo el vector que hayas utilizado. Se llamará al final de ciertas operaciones
+```
+void imprimirVectorEnArchivo(struct datosMatriz *datosATrabajar, double* Vector, const char* nombreArchivo) {
+    FILE* archivo = fopen(nombreArchivo, "w");
+    if (archivo == NULL) {
+	    //en caso de que el archivo no se pueda abrir informarÃ¡ del error
+        printf("No se pudo abrir el archivo.\n");
+        return;
+    }
+    
+    fprintf(archivo, "El vector es: ");
+    int i;
+    int longitud = sizeof(Vector) / sizeof (Vector[0]);
+    for (i = 0; i < datosATrabajar->longitudIntervalo; i++) {
+	    //recorre el vector
+        fprintf(archivo, "%f ", Vector[i]);
+	    //lo imprime en el archivo
+    }
+    fprintf(archivo, "\n");
+    
+    fclose(archivo);
+//cerramos el archivo
+	       printf("\nEl vector se ha escrito correctamente en el archivo.\n");
+	//informamos que se ha impreso correctamente el vector
+}
+```
+## 2.FUNCIONES NUMÉRICAS
+### 2.1 Media
 ```
 float media(struct datosMatriz *datosATrabajar, double* Vector)//funcion calculo de una media
 {
@@ -226,7 +252,7 @@ float media(struct datosMatriz *datosATrabajar, double* Vector)//funcion calculo
   return resultado;
 }
 ```
-### 
+### 2.2 Varianza
 ```
 float varianza(struct datosMatriz *datosATrabajar, double* Vector)
 {
@@ -241,8 +267,7 @@ float varianza(struct datosMatriz *datosATrabajar, double* Vector)
   return resultado;
 }
 ```
-
-Energía total, un dato que siempre que se trate de gasto energético es de extrema importancia
+### 2.3 Sumatorio del vector
 ```
 float engtot(struct datosMatriz *datosATrabajar,double* Vector) //energia total generada a lo largo del tiempo
 {
@@ -255,7 +280,7 @@ float engtot(struct datosMatriz *datosATrabajar,double* Vector) //energia total 
   return resultado;
 }
 ```
-
+### 2.4 Recta de regresion
 Recta de regresión y predicciones futuras, pensamos que seria bastante útil hacer uso de la varianza para hacer una posible estimación del gasto energético en un futuro.
 ```
 void regresion(struct datosMatriz *datosATrabajar, double* Vector)//calcula la recta de regresion de una fila de datos usando la media la varianza y la covarianza(hay que hacer la covarianza aun) para usando esa recta hacer una estimacion de lo que podria ser un valor futuro
@@ -287,8 +312,8 @@ void regresion(struct datosMatriz *datosATrabajar, double* Vector)//calcula la r
   printf("Podemos hacer una estimacion para los primeros meses despues de los medidos: despues de %i meses , estimamos:%f . El coeficiente de correlacion lineal (precision) de estos datos es: %f \n",num_meses, estimacion, error);
 }
 ```
-
-Gráfica, ya que estamos tratando con un gran número de datos, pensamos que seria bastante cómodo si pudiésemos ver la diferencia de consumo de una forma más visual
+### 2.5 Gráfica
+Ya que estamos tratando con un gran número de datos, pensamos que seria bastante cómodo si pudiésemos ver la diferencia de consumo de una forma más visual
 ```
 void grafica(struct datosMatriz *datosATrabajar, double* Vector){//funcion para expresar de forma grÃ¡fica los resultados numÃ©ricos
 	int i, longitud;	
@@ -317,34 +342,7 @@ void grafica(struct datosMatriz *datosATrabajar, double* Vector){//funcion para 
 	}
 }
 ```
-Función para imprimir en un archivo el vector que hayas utilizado
-
-```
-void imprimirVectorEnArchivo(struct datosMatriz *datosATrabajar, double* Vector, const char* nombreArchivo) {
-    FILE* archivo = fopen(nombreArchivo, "w");
-    if (archivo == NULL) {
-	    //en caso de que el archivo no se pueda abrir informarÃ¡ del error
-        printf("No se pudo abrir el archivo.\n");
-        return;
-    }
-    
-    fprintf(archivo, "El vector es: ");
-    int i;
-    int longitud = sizeof(Vector) / sizeof (Vector[0]);
-    for (i = 0; i < datosATrabajar->longitudIntervalo; i++) {
-	    //recorre el vector
-        fprintf(archivo, "%f ", Vector[i]);
-	    //lo imprime en el archivo
-    }
-    fprintf(archivo, "\n");
-    
-    fclose(archivo);
-//cerramos el archivo
-	       printf("\nEl vector se ha escrito correctamente en el archivo.\n");
-	//informamos que se ha impreso correctamente el vector
-}
-```
-Máximo y mínimo, siempre es útil poder comparar el mayor gasto con el menor
+### 2.6 Maximo y mínimo
 ```
 void obtenerMaximoMinimo(struct datosMatriz *datosATrabajar, double* Vector, double *maximo, double *minimo) {
     *maximo = Vector[0];
