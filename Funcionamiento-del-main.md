@@ -4,6 +4,7 @@ El archivo main tira de todas las funciones descritas con anterioridad, y se div
 El programa está programado de tal manera que se puede utilizar cualquira de los ficheros en la web de la red electrica en formato csv. En este caso, se han seleccionado 9 al azar pero podrían ser los que hiciera falta.
 Se les aplican correcciones de lineas antes y despues de datos para eliminar rellenos y filas sin datos y conseguir dimensiones exactas.
 ```
+	// Variables para customización del archivo a abrir
 	char inputArchivo[40];
 	int filasAntesDatos, filasDespuesDatos;
 	printf("\nBienvenido/a al indexador de csv del grupo johnny bravo rizz. \n\nEsta aplicacion esta programada de tal manera que puede leer cualquier csv que se le ofrezca, siempre y cuando\nse ajusten ciertos parametros. \n\nHemos preparado 3 archivos de demostracion, por favor elige cual deseas (introduce el numero):\n");
@@ -12,7 +13,13 @@ Se les aplican correcciones de lineas antes y despues de datos para eliminar rel
 	printf("3.EMISIONES Y FACTOR DE EMISION DE CO2 EQ. DE LA GENERACION_22-05-2023_29-05-2023\n");
 	printf("4.balance-electrico_02-2021_12-2022\n");
 	printf("5.balance-electrico_2011_2014\n");
-	printf("6.EVOLUCIÓN DE LA RED DE TRANSPORTE (km DE CIRCUITO)_01-01-2019_31-12-2023\n");
+	printf("6.EVOLUCION DE LA RED DE TRANSPORTE (km DE CIRCUITO)_01-01-2019_31-12-2023\n");
+	printf("7.SALDOS POR FRONTERAS - FISICO_01-06-2018_29-02-2020\n");
+	printf("8.EVOLUCION DE LA GENERACION RENOVABLE Y NO RENOVABLE_01-07-2022_18-06-2023\n");
+	printf("9.ENERGIA GESTIONADA EN LOS SERVICIOS DE AJUSTE_01-07-2018_29-02-2020 (1)\n");
+	
+	
+	
 	// VALORES DE AJUSTE DEPENDIENTES DE ARCHIVO DE ORIGEN
 	fgets(inputArchivo,sizeof(inputArchivo),stdin);
 	FILE *dimensionsScout;
@@ -48,6 +55,21 @@ Se les aplican correcciones de lineas antes y despues de datos para eliminar rel
 			filasDespuesDatos = 7;
 			dimensionsScout = fopen("Archivo6.csv", "r");
 			break;
+		case '7':
+			filasAntesDatos = 4;
+			filasDespuesDatos = 10;
+			dimensionsScout = fopen("Archivo7.csv", "r");
+			break;
+		case '8':
+			filasAntesDatos = 4;
+			filasDespuesDatos = 12;
+			dimensionsScout = fopen("Archivo8.csv", "r");
+			break;	
+		case '9':
+			filasAntesDatos = 4;
+			filasDespuesDatos = 7;
+			dimensionsScout = fopen("Archivo9.csv", "r");
+			break;	
 		default:
 			printf("Not one of the options, please restart the program");
 			return 0;
@@ -68,10 +90,10 @@ Los datos del archivo, para facilitar su uso, se almacenan en una matriz de stri
     }
     // Se sacan filas hasta que se alcanza la primera fila con datos
     int columna;
-    for (columna = 0; columna < filasAntesDatos + 1; columna++){
+	for (columna = 0; columna < filasAntesDatos + 1; columna++){
         fgets(pruebaDimensiones, 1024, dimensionsScout);
     }
-    int lastWasComma = 0;
+	int lastWasComma = 0;
     int isCommaInWord = 0;
     int columnNumber = 1;
     int transportVariable = 0;
@@ -106,12 +128,10 @@ Los datos del archivo, para facilitar su uso, se almacenan en una matriz de stri
 	}
     fclose(dimensionsScout);
     free(pruebaDimensiones);
-    // declaracion de la matriz con malloc
 ```
 ## 3.Declaracion de la matriz con malloc
 Una vez que se poseen las dimensiones, se declara la matriz, aunque realmente se declara un vector de punteros triples (char***) que corresponden a las filas, cada puntero se asigna a un vector de punteros dobles (char**) que sería cada columna, y dentro de cada columna, se declara cada puntero como un vector de puntero char (char*) que se rellenará con los contenidos de la celda.
 ```
-    // Al ser un tensor (o vector de punteros a vectores de punteros hacia vectores de caracteres) Se tienen que declarar todos esos vectores por separado con su tipo de puntero correspondiente
     char*** matrizDatos = (char***)malloc(sizeof(char**)*rowNumber);
     // Este tensor es absolutamente variable, y se adapta a los contenidos del archivo 
     int filas = 0;
@@ -135,7 +155,7 @@ Una vez que se poseen las dimensiones, se declara la matriz, aunque realmente se
 ## 1.Inicio del indexado
 Antes de comenzar el indexado, se vuelve a abrir el archivo en modo lectura que se ha seleccionado, y se inicializan una serie de variables que servirán para separar los caracteres dentro del proceso de indexado
 ```
-char almacenFila[1024];
+    char almacenFila[1024];
     FILE *elementSeparation;
     switch (inputArchivo[0])
 	{
@@ -157,6 +177,15 @@ char almacenFila[1024];
 		case '6':
 			elementSeparation = fopen("Archivo6.csv", "r");
 			break;
+		case '7':
+			elementSeparation = fopen("Archivo7.csv", "r");
+			break;
+		case '8':
+			elementSeparation = fopen("Archivo8.csv", "r");
+			break;
+		case '9':
+			elementSeparation = fopen("Archivo9.csv", "r");
+			break;
 	}
     char element[80];
     // Variables pseudobooleanas que sirven para comprobar cosas dentro del indexado
@@ -168,6 +197,7 @@ char almacenFila[1024];
     rowNumber += 4;
     int isFirstComma = 1;
     // Se va mirando fila por fila lo que hay y se va almacenando en celdas de la matriz "matrizDatos"
+    
 ```
 ## 2.PROCESO DE INDEXADO
 Tras realizar las comprobaicones iniciales, se comienza a llamar en un for loop hasta rowNumber(numero de filas de la matriz y con ello de filas utiles) a la funcion fgets para almacenarla en el vector char almacenFila.
@@ -176,7 +206,7 @@ Tras realizar las comprobaicones iniciales, se comienza a llamar en un for loop 
         column = 0;
         // Se almacena el contenido de la fila en almacenFila
         fgets(almacenFila, 1024, elementSeparation);
-        letraElement = 0; 
+		letraElement = 0; 
         letra = 0;
         // Iteramos hasta el final de la linea (hasta que sale \0)
 ```
@@ -186,7 +216,7 @@ Dentro de cada fila, se realiza una comprobacion caracter a caracter, diferencia
 - Si el caracter no es ninguna de las dos: Se almacena en el array element, a la espera de una coma para almacenarlo en la matriz. En el caso de detectarse un valor fuera de ASCII (en nuestro caso serán siempre tildes), se corrige a su valor correspondiente sin tilde.
 
 ```
-        for (letra = 0; almacenFila[letra] != '\0'; letra++){
+              for (letra = 0; almacenFila[letra] != '\0'; letra++){
             // si hay una doble coma, se considera que estás dentro de un decimal y la coma de dentro no la interpreta como separación de elementos sino como coma decimal
             if (almacenFila[letra] == '"'){
             floatElement = !floatElement;
@@ -288,8 +318,9 @@ Dentro de cada fila, se realiza una comprobacion caracter a caracter, diferencia
             }
 	}
 }
+// Esta es la comprobación de que los datos se han guardado bien
+fclose(elementSeparation);    
 
-fclose(elementSeparation); 
 ```
 # MENÚ
 ## 1.Preparación de los datos para el menú
@@ -309,7 +340,6 @@ Esta estructura poseerá la siguiente lista de componentes
 ```
 Estos datos se declararán de manera dinámica acorde a la filosofia de este programa, por lo que la longitud de los vectores y dimensiones de la matriz copia serán siempre dinámicos
 ```
-// Correccion del numero de columnas para meter en la estructura
 rowNumber -= filasAntesDatos;
 // Declaramos una estructura donde meteremos informacion util sobre la matrizzz
 struct datosMatriz datosATrabajar;
@@ -355,6 +385,7 @@ for (fechaColumna = 1; fechaColumna < columnNumber; fechaColumna++){
 Una vez preparados los datos, se puede comenzar a enunciar el menú. El menú será fundamentalmente una serie de while loops anidados bajo una serie de condiciones.
 Se declaran una serie de vectores y vectores que servirán para operarlo 
 ```
+// Variables para los inputs
 int opcion1 = 0;
 int opcion;
 int opcion2; 
@@ -365,8 +396,6 @@ int numeroTareas = 6;
 El vector vectorFuncionalidades almacena todas las funcionalidades de nuestro programa (salvo ordenacion de vectores, que se explica posteriormente)
 ```
 char vectorFuncionalidades[6][60] = {"Media","Varianza","Valor maximo y minimo", "Estimaciones futuras","Grafico","energia total"};
-// Inicialización del puntero hacia el vector que mas tarde será asignado con malloc 
-double* vectorFila;
 printf("\n\nBienvenido al menu del equipo Jhonny Bravo Rizz!\n");
 ```
 El primero de los bucles solamente terminará si se cierra el programa, y será el que pregunte qué es lo que desea hacer el usuario con los datos
@@ -509,7 +538,7 @@ En este caso, se le pedirá la fecha correspondiente a la columna que desee, y s
 			break;
 		}
 ```
-### 2.4. Print en pantalla de todo el archivo
+### 2.5. Print en pantalla de todo el archivo
 En este caso, se imprimirá en pantalla solamente las partes relevantes (en este caso, los contenidos de datosATrabajar.matrizDatos), con cada fila separada y con las posiciones dentro de la matriz de cada uno de los valores.
 ```
 		case 5:{
@@ -527,7 +556,7 @@ En este caso, se imprimirá en pantalla solamente las partes relevantes (en este
 			continue;
 		}
 ```
-### 2.4. Modificación de los datos del archivo
+### 2.6. Modificación de los datos del archivo
 Esta parte comienza abriendo el archivo elegido al principio para lectura
 ```
 	    case 6:{
@@ -551,6 +580,15 @@ Esta parte comienza abriendo el archivo elegido al principio para lectura
 					break;
 				case '6':
 					fileRead = fopen("Archivo6.csv", "r");
+					break;
+				case '7':
+					fileRead = fopen("Archivo7.csv", "r");
+					break;
+				case '8':
+					fileRead = fopen("Archivo8.csv", "r");
+					break;
+				case '9':
+					fileRead = fopen("Archivo9.csv", "r");
 					break;
 			}
 ```
@@ -583,11 +621,10 @@ A continuación, se pregunta al usuario si desea plasmar las modificaciones en e
 			else{
 				printf("\nUno de los parametros no es correcto\n");
 				continue;
-				}
 ```
 Una vez que se han creado los archivos, se pide al usuario el dato exacto que desea modificar pidiendo la fila y columna de dicho dato, con la comprobación si ambas son correctas, y devolviendo un error en el caso de no serlo, y eliminando el archivo temporal en el caso de que esto pase
 ```
-			// Se pide la fila que desea
+// Se pide la fila que desea
     		printf("\nIntroduce la fila deseada:\n");
 	    	int tipoElectricidad2;
 			for (tipoElectricidad2 = 1; tipoElectricidad2 < datosATrabajar.numFilas; tipoElectricidad2++){
@@ -614,6 +651,13 @@ Una vez que se han creado los archivos, se pide al usuario el dato exacto que de
 			int columnaDeseada = getNumberFromName(&datosATrabajar, inputYearInicio)/29;
 			int filaDeseada = getNumberFromName(&datosATrabajar, inputDataSelect)/31;
 			double validacionExacto = getExactValueFromMatrix(&datosATrabajar,inputDataSelect,inputYearInicio);
+			if(!columnaDeseada || !filaDeseada){
+				printf("Uno de los parametros no es correcto");
+				if (input[0] == '1'){
+					remove("temp.csv");
+				}
+				continue;	
+			}
 			int pruebaDecimales = 1;
 ```
 Si la funcion ha devuelto un valor, se le enseña al usuario, y se le pregunta cual desea que sea el valor que lo sustituirá. En el caso de que el usuario quiera que el valor sea 0, deberá escribir el caracter '-'. 
