@@ -1,31 +1,29 @@
 # INTRODUCCIÓN AL DOCUMENTO
-Bienvenido a la wiki de nuestro programa, empezaremos explicando como se usa este mismo.
+Bienvenido a la wiki de nuestro programa.
 
+Este programa es principalmente un indexador generico de csv, programado entorno al concepto de alojamiento dinamico de memoria para permitir que funcione con archivos de todos los tamaños y formatos, y lo más importante, ha sido programado sin el uso de librerias externas, usando unicamente #stdlib.h y #stdio.h
 
-Al ejecutar el programa, lo primero que nos pedirá va a ser que elijamos con que archivo queremos trabajar y para seleccionarlo tendremos que escribir 1, 2 o 3 dependiendo del archivo.
+Al iniciar el programa, se nos enseñará una serie de archivos que están preparados para su uso. El programa podría trabajar con un numero indefinido de archivos de la web de red electrica española, pero 9 nos ha parecido un numero suficiente.
 
 ![image](https://github.com/aigora/tw_E10X_2022_2023-johnny_bravo_rizz/assets/131250012/ff460c82-0b99-4e63-9bdb-43b635d32cdc)
 
+Tras elegir el archivo, se indexará de manera automatica, y se nos ofrecerán una serie de opciones para trabajar con los datos
 
-Despues de esto nos preguntará con que datos queremos trabajar y para seleccionar cualquiera de estas formas deberemos escribir el número asignado.
 
 ![image](https://github.com/aigora/tw_E10X_2022_2023-johnny_bravo_rizz/assets/131250012/939478ce-b601-4af3-b40e-899c13246552)
 
-Si queremos trabajar con un intervalo mensual o una fecha concreta necesitamos escribir la misma, no el número asignado.
+Si queremos trabajar con un intervalo mensual o una fecha concreta se nos ofrecerán las opciones que tenemos disponibles en funcion del archivo, y al escribirlas, podremos trabajar con ellas, sin necesidad de conocer su posicion relativa en la tabla.
 ![image](https://github.com/aigora/tw_E10X_2022_2023-johnny_bravo_rizz/assets/131250012/3ecaf61e-c1d4-4739-82b5-c9d663da81e8)
  
-Tras seleccionar la fecha correctamente hay que escribir exportación, importación o saldo dependiendo del tipo de dato con el que deseemos trabajar para finalmente, elegir que es lo que queremos hacer con los datos escogidos.
+Tras seleccionar la fecha correctamente, podremos también trabajar con cualquiera de las filas del archivo, y como se explicará más adelante, aplicarle una serie de funciones que hemos desarrollado
 
 
-**Explicación del código**
-
-
-Cabe recalcar que el por qué del código esta explicado dentro del mismo.
-
-La siguiente función es la que usamos para obtener un dato numérico con el que queremos trabajar y es altamente necesaria para el desarrollo del código en si misma, ya que hace que sea mas cómodo la forma en la que programamos.
-
+# Explicación del código
+## 1. getNumberFromName()
+Esta funcion es el pilar de la manera en la que se ejecuta nuestro código, y mediante consultar los datos de la estructura datosATrabajar (se explica en el apartado de la funcion main) es capaz de buscar en el archivo la fila o columna y devolverlas multiplicadas por un numero primo (29 si es una columna 31 si es fila) para que podamos diferenciar sus returns
 ```
 int getNumberFromName (struct datosMatriz *datosATrabajar, char* peticion){
+// Declaramos valores para los forloops
 int filas, columnas, letra, sizeOfVector;
 // Inicialización de los valores que alojarán lo que buscamos
 int columnaDeseada = 0;
@@ -61,11 +59,12 @@ if (!filaDeseada){
 	}
 }
 // Si no se ha resuelto la funcion en este punto, es que no hay match y se devuelve un error
-printf("\n No hay ninguna fila o columna con ese nombre  \n");
 return 0;	
-```
 
-Esta función servirá para obtener un vector fila o columna, dependiendo del dato con el que trabaje, de números sobre los que trabajar, es principalmente la manera de la que trabajaremos en gran parte de los casos.
+}
+```
+## 2. getVectorByName()
+Esta función servirá para obtener un vector fila o columna, dependiendo del dato con el que trabaje, de números sobre los que trabajar. Junto a getSpliceOfVector() es una de las maneras en las que se extraerán los datos de la matriz principal. Mediante la funcion getNumberFromName, buscará la localización de la fila/columna, y indexará los datos en el vector que se le introduzca en formato double, returneando el valor de la fila/columna que haya obtenido
 
 ```
 int getVectorByName (struct datosMatriz *datosATrabajar, char* peticion, double* vectorPeticion){
@@ -79,13 +78,14 @@ if (!deseo){
 // Si la división por modulo de deseo entre 31 da 0, es que se ha devuelto una fila	
 if (!(deseo%31)){
 	int filaDeseada = deseo/31;
-	printf("Fila deseada: %i\n\n", filaDeseada);
+	printf("\nFila deseada: %i. \nSu vector es el siguiente:\n\n", filaDeseada);
 	// Se obtiene el tamaño del vector completo consultando la estructura datosATrabajar
 	sizeOfVector = datosATrabajar->numColumnas;	
 	for(alojamientoVector = 1; alojamientoVector < sizeOfVector; alojamientoVector++){	
 		vectorPeticion[alojamientoVector - 1] = strtof(datosATrabajar->matriz[filaDeseada][alojamientoVector], NULL);
-		printf("%.6f %i\n",vectorPeticion[alojamientoVector - 1], alojamientoVector);
+		printf("posicion %i: %.6f \n",alojamientoVector - 1,vectorPeticion[alojamientoVector - 1]);
 	}
+	// Parte de luis
 	return filaDeseada;
 }
 
@@ -106,10 +106,31 @@ else{
 	return -1;
 }
 }
+
 ```
-
-Esta función sin embargo sirve para obtener un único valor numérico, aunque no la usemos tanto, hace más fácil la forma en la que tratamos los valores individuales en caso de que el usuario quiera tratar con valores aislados.
-
+## 3. getSpliceOfVector()
+Esta funcion permitirá almacenar en un vector segmentos de la totalidad del vector fila, dandole el inicio del splice y el fin, returneando la fila también y almacenandolo en un vector dado de formato double*
+```
+int getSpliceOfVector (struct datosMatriz *datosATrabajar, char* inicioSplice, char* finSplice, char* filaSpliced, double* vectorSpliced){
+	// declaramos los puntos de inicio y fin del splice con la función getNumberFromName
+	int fechaInicio = getNumberFromName(datosATrabajar, inicioSplice)/29;
+	int fechaFinal = getNumberFromName(datosATrabajar, finSplice)/29;
+	// Sacamos la fila que vamos a splicear
+	int intfilaSpliced = getNumberFromName(datosATrabajar, filaSpliced)/31;
+	int fila;
+	// transferimos los contenidos de la matriz al vector splice
+	printf("Fila %i entre las columnas %i y %i",intfilaSpliced,fechaInicio,fechaFinal);
+	printf("\nVector deseado:\n");
+	for (fila = fechaInicio; fila <= fechaFinal; fila++){
+		vectorSpliced[fila - fechaInicio] = strtof(datosATrabajar->matriz[intfilaSpliced][fila], NULL);
+		printf("Posicion %i: %.6f\n",fila - fechaInicio,vectorSpliced[fila - fechaInicio]);
+	}
+// devolvemos el valor de la fila spliceada para procesamiento posterior con el menú
+return intfilaSpliced;
+}
+```
+## 3. getExactValueFromMatrix()
+Esta función sirve para obtener un único valor numérico de un lugar de la matriz a partir de los nombres.
 ```
 double getExactValueFromMatrix(struct datosMatriz *datosATrabajar, char* tituloDeseado, char* fechaDeseada){
 int filas, columnas, letra;
@@ -126,29 +147,8 @@ if (columnaDeseada){
 return 0;
 }
 ```
-
-Esta es la función que usamos para obtener una parte de la matriz de datos en forma de vector fila.
-
-```
-int getSpliceOfVector (struct datosMatriz *datosATrabajar, char* inicioSplice, char* finSplice, char* filaSpliced, double* vectorSpliced){
-	// declaramos los puntos de inicio y fin del splice con la función getNumberFromName
-	int fechaInicio = getNumberFromName(datosATrabajar, inicioSplice)/29;
-	int fechaFinal = getNumberFromName(datosATrabajar, finSplice)/29;
-	// Sacamos la fila que vamos a splicear
-	int intfilaSpliced = getNumberFromName(datosATrabajar, filaSpliced)/31;
-	int fila;
-	// transferimos los contenidos de la matriz al vector splice
-	for (fila = fechaInicio; fila <= fechaFinal; fila++){
-		vectorSpliced[fila - fechaInicio] = strtof(datosATrabajar->matriz[intfilaSpliced][fila], NULL);
-		printf("\n%.6f %i\n",vectorSpliced[fila - fechaInicio], fila);
-	}
-// devolvemos el valor de la fila spliceada para procesamiento posterior con el menú
-return intfilaSpliced;
-}
-```
-
-Y esta es la función que usamos para ordenar de menor a mayor un vector cualquiera 
-
+## 4. sortVector()
+Esta funcion adapta una variacion del algoritmo bublesort para ordenar los datos de un vector de cualquier tamaño o de mayor a menor o de menor a mayor junto con las fechas de dichos datos
 ```
 void sortVector (struct datosMatriz *datosATrabajar, double* vectorAOrdenar, char mayorOMenor)
 {
@@ -226,6 +226,7 @@ float media(struct datosMatriz *datosATrabajar, double* Vector)//funcion calculo
   return resultado;
 }
 ```
+### 
 ```
 float varianza(struct datosMatriz *datosATrabajar, double* Vector)
 {
