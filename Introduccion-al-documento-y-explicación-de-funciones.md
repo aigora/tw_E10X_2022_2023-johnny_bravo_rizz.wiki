@@ -5,15 +5,15 @@ Este programa es principalmente un indexador generico de csv, programado entorno
 
 Al iniciar el programa, se nos enseñará una serie de archivos que están preparados para su uso. El programa podría trabajar con un numero indefinido de archivos de la web de red electrica española, pero 9 nos ha parecido un numero suficiente.
 
-![image](https://github.com/aigora/tw_E10X_2022_2023-johnny_bravo_rizz/assets/131250012/ff460c82-0b99-4e63-9bdb-43b635d32cdc)
+
 
 Tras elegir el archivo, se indexará de manera automatica, y se nos ofrecerán una serie de opciones para trabajar con los datos
 
 
-![image](https://github.com/aigora/tw_E10X_2022_2023-johnny_bravo_rizz/assets/131250012/939478ce-b601-4af3-b40e-899c13246552)
 
 Si queremos trabajar con un intervalo mensual o una fecha concreta se nos ofrecerán las opciones que tenemos disponibles en funcion del archivo, y al escribirlas, podremos trabajar con ellas, sin necesidad de conocer su posicion relativa en la tabla.
-![image](https://github.com/aigora/tw_E10X_2022_2023-johnny_bravo_rizz/assets/131250012/3ecaf61e-c1d4-4739-82b5-c9d663da81e8)
+
+
  
 Tras seleccionar la fecha correctamente, podremos también trabajar con cualquiera de las filas del archivo, y como se explicará más adelante, aplicarle una serie de funciones que hemos desarrollado
 
