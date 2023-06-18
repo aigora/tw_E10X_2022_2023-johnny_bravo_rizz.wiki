@@ -1,0 +1,846 @@
+Primero de todo se encuentra esta parte que sirve para la selección del archivo que queremos tratar 
+```
+	char inputArchivo[40];
+	int filasAntesDatos, filasDespuesDatos;
+	printf("\nBienvenido/a al indexador de csv del grupo johnny bravo rizz. \n\nEsta aplicacion esta programada de tal manera que puede leer cualquier csv que se le ofrezca, siempre y cuando\nse ajusten ciertos parametros. \n\nHemos preparado 3 archivos de demostracion, por favor elige cual deseas (introduce el numero):\n");
+	printf("1.SALDOS POR FRONTERAS - FISICO_01-05-2022_29-05-2023\n");
+	printf("2.ESTRUCTURA DE LA GENERACION POR TECNOLOGIAS_01-01-2021_31-12-2022\n");
+	printf("3.EMISIONES Y FACTOR DE EMISION DE CO2 EQ. DE LA GENERACION_22-05-2023_29-05-2023\n");
+	printf("4.balance-electrico_02-2021_12-2022\n");
+	printf("5.balance-electrico_2011_2014\n");
+	printf("6.EVOLUCIÓN DE LA RED DE TRANSPORTE (km DE CIRCUITO)_01-01-2019_31-12-2023\n");
+	// VALORES DE AJUSTE DEPENDIENTES DE ARCHIVO DE ORIGEN
+	fgets(inputArchivo,sizeof(inputArchivo),stdin);
+	FILE *dimensionsScout;
+	switch (inputArchivo[0])
+	{
+		case '1':
+			filasAntesDatos = 4;
+			filasDespuesDatos = 11;
+			dimensionsScout = fopen("Archivo1.csv", "r");
+			break;
+		case '2':
+			filasAntesDatos = 4;
+			filasDespuesDatos = 11;
+			dimensionsScout = fopen("Archivo2.csv", "r");
+			break;
+		case '3':
+			filasAntesDatos = 4;
+			filasDespuesDatos = 12;
+			dimensionsScout = fopen("Archivo3.csv", "r");
+			break;
+		case '4':
+			filasAntesDatos = 4;
+			filasDespuesDatos = 23;
+			dimensionsScout = fopen("Archivo4.csv", "r");
+			break;
+		case '5':
+			filasAntesDatos = 4;
+			filasDespuesDatos = 23;
+			dimensionsScout = fopen("Archivo5.csv", "r");
+			break;
+		case '6':
+			filasAntesDatos = 4;
+			filasDespuesDatos = 7;
+			dimensionsScout = fopen("Archivo6.csv", "r");
+			break;
+		default:
+			printf("Not one of the options, please restart the program");
+			return 0;
+	}
+
+    // variables para iniciar la lectura
+    // Aqui se almacena toda la linea, maximo 1024 caracteres
+    int sizeBuffer = 1024;
+    // Declaración dinamica del vector buffer que almacenará la fila de la matriz
+    char* pruebaDimensiones = (char*)malloc(sizeof(char*)*sizeBuffer);
+    if (dimensionsScout == NULL)
+    {
+        printf("Archivo no valido");
+        exit(1);
+    }
+    // Se sacan filas hasta que se alcanza la primera fila con datos
+    int columna;
+    for (columna = 0; columna < filasAntesDatos + 1; columna++){
+        fgets(pruebaDimensiones, 1024, dimensionsScout);
+    }
+    int lastWasComma = 0;
+    int isCommaInWord = 0;
+    int columnNumber = 1;
+    int transportVariable = 0;
+    // Despues, se prueba a ver cuantas columnas de datos hay contando las comas
+    // Se asume que delante de cada dato hay una coma, sin contar el titulo
+    int letra;
+    for (letra = 0; pruebaDimensiones[letra] != '\0'; letra++){
+        if (pruebaDimensiones[letra] == ','){
+            if (lastWasComma){
+                break;
+            }
+            columnNumber++;
+            lastWasComma = 1;
+        }
+        else{
+            lastWasComma = 0;
+        }
+    }
+    int rowNumber = 1;
+    // A partir de la linea 5 (donde empiezan los datos) se pone a intentar leer lineas hasta que está vacio y para
+    while (fgets(pruebaDimensiones, 1024, dimensionsScout)){
+        // A cada fila que lee no nula, se le añade uno a rowNumber
+	rowNumber++;
+	int i;
+	for (i = 0; pruebaDimensiones[i] != '\0'; i++){
+		pruebaDimensiones[i] = '\0';
+	}
+    }
+    if (filasDespuesDatos){
+	// Se aplica esta correccion para omitir las filas posteriores a los datos (suelen contener notas o aclaraciones)
+    	rowNumber = rowNumber - filasDespuesDatos;
+	}
+    fclose(dimensionsScout);
+    free(pruebaDimensiones);
+    // declaracion de la matriz con malloc
+    // Al ser un tensor (o vector de punteros a vectores de punteros hacia vectores de caracteres) Se tienen que declarar todos esos vectores por separado con su tipo de puntero correspondiente
+    char*** matrizDatos = (char***)malloc(sizeof(char**)*rowNumber);
+    // Este tensor es absolutamente variable, y se adapta a los contenidos del archivo 
+    int filas = 0;
+    for (filas = 0; filas < rowNumber; filas++){
+        // para cada uno de los vectores de fila, declaramos otro vector que almacena los punteros
+        // de los vectores de cada una de las columnas (o datos individuales es lo mismo)
+        matrizDatos[filas] = (char**)malloc(columnNumber*sizeof(char*));
+        int columnas = 0;
+        for (columnas = 0; columnas < columnNumber; columnas++){
+            // para cada una de las columnas, creamos un vector que almacena el numero máximo de caracteres
+            matrizDatos[filas][columnas] = (char*)malloc(80*sizeof(char));
+            // Esto inicializa cada una de las celdas y les mete un valor para que no estén vacias y se corrompa su contenido
+            int inicializacionMatriz;
+	    for (inicializacionMatriz = 0; inicializacionMatriz < 80; inicializacionMatriz++){
+	        matrizDatos[filas][columnas][inicializacionMatriz] = '\0';
+	    }
+            }
+        }
+```
+
+Más adelante tenemos un pequeño apartado que sirve para preparar el código haciendo por ejemplo, una sustitución de las letras con tildes por las mismas sin tildes para que se puedan leer.
+```
+char almacenFila[1024];
+    FILE *elementSeparation;
+    switch (inputArchivo[0])
+	{
+		case '1':
+			elementSeparation = fopen("Archivo1.csv", "r");
+			break;
+		case '2':
+			elementSeparation = fopen("Archivo2.csv", "r");
+			break;
+		case '3':
+			elementSeparation = fopen("Archivo3.csv", "r");
+			break;
+		case '4':
+			elementSeparation = fopen("Archivo4.csv", "r");
+			break;
+		case '5':
+			elementSeparation = fopen("Archivo5.csv", "r");
+			break;
+		case '6':
+			elementSeparation = fopen("Archivo6.csv", "r");
+			break;
+	}
+    char element[80];
+    // Variables pseudobooleanas que sirven para comprobar cosas dentro del indexado
+    int letraElement = 0;  
+    int column = 0 ;
+    int filaReal = 0; 
+    int fila = 0;
+    int floatElement = 0;
+    rowNumber += 4;
+    int isFirstComma = 1;
+    // Se va mirando fila por fila lo que hay y se va almacenando en celdas de la matriz "matrizDatos"
+    for (fila = 0; fila < rowNumber; fila++) {
+        column = 0;
+        // Se almacena el contenido de la fila en almacenFila
+        fgets(almacenFila, 1024, elementSeparation);
+        letraElement = 0; 
+        letra = 0;
+        // Iteramos hasta el final de la linea (hasta que sale \0)
+        for (letra = 0; almacenFila[letra] != '\0'; letra++){
+            // si hay una doble coma, se considera que estás dentro de un decimal y la coma de dentro no la interpreta como separación de elementos sino como coma decimal
+            if (almacenFila[letra] == '"'){
+            floatElement = !floatElement;
+            continue;
+            }
+        if (almacenFila[letra] == ','){
+            if (!floatElement){
+                // Se ejecuta si pilla una coma fuera de un decimal
+                if (fila >= filasAntesDatos){
+                    element[letraElement] = '\0';
+                    // a partir de la fila correspondiente a filasAntesDatos, se va almacenando cosas en las celdas
+                    // Se corrige la fila para corresponder con la posicion en la matriz
+		    		filaReal = fila - filasAntesDatos;
+                    int a = 0;
+                    for (a = 0; element[a] != '\0'; a++){
+                        matrizDatos[filaReal][column][a] = element[a];
+                        }
+                    column++;
+                    }
+                letraElement = 0;
+            }
+            else{
+                // esto es si es una coma decimal lo trata como un digito normal
+                element[letraElement] = '.';
+                letraElement++;
+                continue;
+                }
+	// Vaciado del buffer element para evitar traspasos de datos erroneos
+            int b = 0;
+            for (b = 0; element[b] != '\0'; b++){
+                element[b] = '\0';
+            }
+        }
+        if (almacenFila[letra] != ','){
+            // Si no es una coma almacena el digito en element
+            // element es un array que sirve como buffer para el contenido de las celdas, cuando se transfiere se vacia
+            if (column == 0){
+            // Esto es un poco overkill xq no hay tantos acentos pero quiero programar algo que funcione para todos los programas 
+	            char fixedChar;
+		    switch (almacenFila[letra])
+		    {
+			case 'á':
+				fixedChar = 'a';
+				break;
+			case 'é':
+				fixedChar = 'e';
+				break;
+			case 'í':
+				fixedChar = 'i';
+				break;
+			case 'ó':
+				fixedChar = 'o';
+				break;
+			case 'ú':
+				fixedChar = 'u';
+				break;
+			case 'Á':
+				fixedChar = 'A';
+				break;
+			case 'É':
+				fixedChar = 'E';
+				break;
+			case 'Í':
+				fixedChar = 'I';
+				break;
+			case 'Ó':
+				fixedChar = 'O';
+				break;
+			case 'Ú':
+				fixedChar = 'U';
+				break;
+			case 'ü':
+				fixedChar = 'u';
+				break;
+			case 'Ü':
+				fixedChar = 'U';
+				break;
+			default:
+				fixedChar = almacenFila[letra];
+				break;
+		}
+		// La corrección se aplica unicamente en la primera columna de cada fila
+		element[letraElement] = fixedChar;
+	}
+		else{
+		    element[letraElement] = almacenFila[letra];
+		}
+		// contador de la letra que se está llenando
+		letraElement++;
+		}
+        }
+        element[letraElement - 1] = '\0';
+        // Este se ejecuta para el último elemento xq no hay una coma al final de la linea
+        if (fila >= filasAntesDatos){
+	int c = 0;
+        for (c = 0; element[c] != '\0'; c++){
+            matrizDatos[filaReal][column][c] = element[c];
+            element[c] = '\0';
+            }
+	}
+}
+// Esta es la comprobación de que los datos se han guardado bien
+fclose(elementSeparation); 
+```
+
+Despues tenemos la parte en la que se preparan los datos para poder trabajar con ellos
+```rowNumber -= filasAntesDatos;
+// Declaramos una estructura donde meteremos informacion util sobre la matrizzz
+struct datosMatriz datosATrabajar;
+// Almacenamos la matriz misma y sus dimensiones dentro de la estructura
+datosATrabajar.matriz = matrizDatos;
+datosATrabajar.numColumnas = columnNumber;
+datosATrabajar.numFilas = rowNumber;
+// Declaramos los vectores en funcion del tamaño de la tabla con malloc
+// El vector vectorColumnaTitulos almacenará los titulos de las diferentes filas en un vector char
+datosATrabajar.vectorColumnaTitulos = (char**)malloc(sizeof(char*)*rowNumber);
+// El vector vectorColumna se llenará con datos char y servirá para ayudar con calculos y manipulación de datos
+datosATrabajar.vectorColumna = (char**)malloc(sizeof(char*)*(rowNumber-1));
+int tituloFila = 0;
+for (tituloFila = 0; tituloFila < rowNumber; tituloFila++){
+    // Declaramos los punteros de memoria para cada array de caracteres, y los llenamos con el titulo de la fila correspondiente
+    datosATrabajar.vectorColumnaTitulos[tituloFila] = (char*)malloc(sizeof(char)*80);
+    int letra = 0;
+    for (letra = 0; letra<80; letra++){
+        datosATrabajar.vectorColumnaTitulos[tituloFila][letra] = '\0';
+    }
+	for (letra = 0; matrizDatos[tituloFila][0][letra] != '\0'; letra++){
+        datosATrabajar.vectorColumnaTitulos[tituloFila][letra] = matrizDatos[tituloFila][0][letra];
+    }
+};
+// El vector vectorFilaFechas almacenará la fila de fechas en un vector char
+datosATrabajar.vectorFilaFechas = (char**)malloc(sizeof(char*)*(columnNumber-1));
+// El vector vectorFila servirá principalmente de buffer para datos
+datosATrabajar.vectorFila = (char**)malloc(sizeof(char*)*(columnNumber-1));
+int fechaColumna = 1;
+for (fechaColumna = 1; fechaColumna < columnNumber; fechaColumna++){
+    datosATrabajar.vectorFilaFechas[fechaColumna - 1] = (char*)malloc(sizeof(char)*80);
+    int letra = 0;
+// Vaciamos los vectores para evitar corrupcion de los datos
+    for (letra = 0; letra < 80; letra++){
+        datosATrabajar.vectorFilaFechas[fechaColumna - 1][letra] = '\0';
+    }
+    for (letra = 0; matrizDatos[0][fechaColumna][letra] != '\0'; letra++){
+        datosATrabajar.vectorFilaFechas[fechaColumna - 1][letra] = matrizDatos[0][fechaColumna][letra];
+    }
+};
+```
+
+Finalmente tenemos la última y más extensa parte, en la que se encuentra el menú con todas sus respectivas partes
+```
+int opcion1 = 0;
+int opcion;
+int opcion2; 
+char inputPeriodSelect[40], inputDataSelect[40], inputOperationSelect[40], inputFuncionalidadSelect[40], inputAnual[40];
+// Estos vectores servirán para almacenar las funcionalidades de nuestro grupo de manera clara y concisa
+int numeroTareas = 6;
+char vectorFuncionalidades[6][60] = {"Media","Varianza","Valor maximo y minimo", "Estimaciones futuras","Grafico","energia total"};
+// Inicialización del puntero hacia el vector que mas tarde será asignado con malloc 
+double* vectorFila;
+printf("\n\nBienvenido al menu del equipo Jhonny Bravo Rizz!\n");
+while(1)
+{
+    // Reinicio de las variables y selección de la manera que se desean tratar los datos
+    opcion1 = 0;
+    opcion2 = 1;
+    printf("\n\nComo deseas trabajar con los datos? (Escribe el numero)\n");
+    printf("1.Intervalo Mensual 2.Total 3.Dato Exacto \n4.Fecha concreta 5.Imprimir todo el fichero 6.Modificar datos 7. Cerrar el programa\n");
+    fgets(inputPeriodSelect, sizeof(inputPeriodSelect), stdin);
+    inputPeriodSelect[strcspn(inputPeriodSelect, "\n")] = '\0';
+    // Variables de input posteriores y conversion del input de char a int
+    char* inputYear[40], inputYearInicio[40], inputYearFinal[40];
+    int yearInicio, yearFinal, sizeIntervalo;
+    int opcion = inputPeriodSelect[0] - '0';
+    switch(opcion){
+    	case 1:
+    	{
+    		char inputYearInicio[40], inputYearFinal[40]; 
+		// Intervalo mensual
+    		printf("\nIntroduce el mes inicial:\n|| ");
+    		int mes;
+		// Se muestran todas las opciones para que elija el usuario
+    		for (mes = 0; mes < (datosATrabajar.numColumnas - 1); mes++){
+				printf("%s || ",datosATrabajar.vectorFilaFechas[mes]);
+				if (!((mes-1)%5) && (mes-1) && ((mes+1) != (datosATrabajar.numColumnas - 1))){
+					printf("\n|| ");
+				}
+			}
+			printf("\n\n");
+    		fgets(inputYearInicio, sizeof(inputYearInicio), stdin);
+    		inputYearInicio[strcspn(inputYearInicio, "\n")] = '\0';
+		// Se obtiene la posicion de la fecha inicial
+    		yearInicio = getNumberFromName(&datosATrabajar, inputYearInicio)/29;
+    		printf("\n\nIntroduce el mes final: \n|| ");
+    		for (mes = 0; mes < (datosATrabajar.numColumnas - 1); mes++){
+				printf("%s || ",datosATrabajar.vectorFilaFechas[mes]);
+				if (!((mes-1)%5) && (mes-1) && ((mes+1) != (datosATrabajar.numColumnas - 1))){
+					printf("\n|| ");
+				}
+			}
+			printf("\n\n");
+		fgets(inputYearFinal, sizeof(inputYearFinal), stdin);
+    		inputYearFinal[strcspn(inputYearFinal, "\n")] = '\0';
+		// Se obtiene la posicion de la fecha final
+		yearFinal = getNumberFromName(&datosATrabajar, inputYearFinal)/29;
+		// Se calcula el tamaño del vector intervalo y se almacena en la estructura
+		sizeIntervalo = yearFinal - yearInicio + 1;
+		datosATrabajar.longitudIntervalo = sizeIntervalo;
+		if (sizeIntervalo <= 1 || !yearFinal || !yearInicio){
+			// Error si alguna de las fechas está mal hecha o el intervalo está al revés
+			printf("\nLas fechas no son las correctas o el intervalo tiene longitud negativa\n ");
+			continue;
+			}
+			break;
+		}
+    	case 2:
+    	{
+    		// Se asume un intervalo total y se almacena en la estructura
+    		sizeIntervalo = datosATrabajar.numColumnas - 1;
+    		datosATrabajar.longitudIntervalo = sizeIntervalo;
+    		break;
+		}
+    	case 3:
+    	{
+		// Se pide la fila que desea
+    		printf("\nIntroduce la fila deseada:\n");
+	    	int tipoElectricidad2;
+			for (tipoElectricidad2 = 1; tipoElectricidad2 < datosATrabajar.numFilas; tipoElectricidad2++){
+				printf("| %s ",datosATrabajar.vectorColumnaTitulos[tipoElectricidad2]);
+			if ((tipoElectricidad2-1)%5 == 0 && (tipoElectricidad2-1) && (tipoElectricidad2+1 != datosATrabajar.numFilas) ){
+					printf("|\n");
+				}
+			}
+			printf("|\n\n");
+	    	fgets(inputDataSelect, sizeof(inputDataSelect), stdin);
+		inputDataSelect[strcspn(inputDataSelect, "\n")] = '\0';
+    	printf("\nIntroduce la fecha deseada:\n|| ");
+    	int mes;
+		for (mes = 0; mes < (datosATrabajar.numColumnas - 1); mes++){
+			printf("%s || ",datosATrabajar.vectorFilaFechas[mes]);
+			if (!((mes-1)%5) && (mes-1) && ((mes+1) != (datosATrabajar.numColumnas - 1))){
+				printf("\n|| ");
+			}
+		}
+		printf("\n\n");
+		fgets(inputYearInicio, sizeof(inputYearInicio), stdin);
+    		inputYearInicio[strcspn(inputYearInicio, "\n")] = '\0';
+    		// Se almacenan ambos imputs en la funcion y se espera el return
+		printf("\n prUEBA: %s %s",inputDataSelect,inputYearInicio);
+		double validacionExacto = getExactValueFromMatrix(&datosATrabajar,inputDataSelect,inputYearInicio);
+    		if (validacionExacto){
+				printf("\nEl valor deseado de la columna %s y fila %s es %.6f",inputYearInicio,inputDataSelect ,getExactValueFromMatrix(&datosATrabajar,inputDataSelect,inputYearInicio));
+				}
+			else{
+			// Si el valor es 0, algo ha salido mal
+				printf("El espacio vale 0, está vacío o uno de los parametros no es correcto");
+			}
+			// Reinicio de las variables input
+			int i;
+			for (i = 0; i < 40; i++){
+				inputDataSelect[i] = '\0';
+				inputYearInicio[i] = '\0';
+			}
+			continue;
+		}
+		case 4:{
+			// Se pide la fecha pedida, se asume valor de intervalo 1 y se almacena el tamaño del vector en la estructura
+    		printf("\nIntroduce la fecha deseada:\n|| ");
+			int mes;
+			for (mes = 0; mes < (datosATrabajar.numColumnas - 1); mes++){
+				printf("%s || ",datosATrabajar.vectorFilaFechas[mes]);
+				if (!((mes-1)%5) && (mes-1) && ((mes+1) != (datosATrabajar.numColumnas - 1))){
+					printf("\n|| ");
+				}
+			}
+			printf("\n\n");
+    		fgets(inputYearInicio, sizeof(inputYearInicio), stdin);
+    		inputYearInicio[strcspn(inputYearInicio, "\n")] = '\0';
+    		sizeIntervalo = 1;
+    		datosATrabajar.longitudIntervalo = datosATrabajar.numFilas-2;
+			break;
+		}
+		case 5:{
+			printf("\n Las filas se encuentran separadas, con las posiciones de cada dato en el fichero al lado\n\n");
+			int prueba2=0;
+			int prueba = 0;
+			printf("\n");
+			for (prueba2 = 0; prueba2 < rowNumber; prueba2++){
+			    for (prueba = 0; prueba < columnNumber; prueba++){
+			        printf("%s", matrizDatos[prueba2][prueba]);
+			        printf(" fila %i columna %i\n", prueba2 + 1,prueba + 1);
+			    }
+			printf("\n\n");
+			}
+			continue;
+		}
+	    case 6:{
+			FILE *fileRead;
+			switch (inputArchivo[0])
+				{
+				case '1':
+					fileRead = fopen("Archivo1.csv", "r");
+					break;
+				case '2':
+					fileRead = fopen("Archivo2.csv", "r");
+					break;
+				case '3':
+					fileRead = fopen("Archivo3.csv", "r");
+					break;
+				case '4':
+					fileRead = fopen("Archivo4.csv", "r");
+					break;
+				case '5':
+					fileRead = fopen("Archivo5.csv", "r");
+					break;
+				case '6':
+					fileRead = fopen("Archivo6.csv", "r");
+					break;
+			}
+
+	    	char input[10];
+	    	FILE *fileWrite;
+	    	printf("\n Deseas modificar el archivo (1) o imprimir los cambios en un nuevo fichero(2)?\n");
+	    	fgets(input, sizeof(input), stdin);
+	    	if (input[0] == '1'){
+				fileWrite = fopen("temp.csv", "w");
+				}
+			else if (input[0] == '2'){
+				printf("\nIntroduce el nombre del nuevo fichero: ");
+				char filename[100];
+				fgets(filename, sizeof(filename), stdin);
+				int iteracion;
+				for (iteracion = 0; filename[iteracion]!='\0'; iteracion++){
+					continue;
+				}
+				filename[iteracion-1] = '\0';
+			    strcat(filename, ".csv"); 
+			    fileWrite = fopen(filename, "w");
+			    if (fileWrite == NULL) {
+			        printf("Error creating the file.\n");
+			        return 1;
+    			}
+				}
+			    
+			else{
+				printf("\nUno de los parametros no es correcto\n");
+				continue;
+				}
+			// Se pide la fila que desea
+    		printf("\nIntroduce la fila deseada:\n");
+	    	int tipoElectricidad2;
+			for (tipoElectricidad2 = 1; tipoElectricidad2 < datosATrabajar.numFilas; tipoElectricidad2++){
+				printf("| %s ",datosATrabajar.vectorColumnaTitulos[tipoElectricidad2]);
+			if ((tipoElectricidad2-1)%5 == 0 && (tipoElectricidad2-1) && (tipoElectricidad2+1 != datosATrabajar.numFilas) ){
+					printf("|\n");
+				}
+			}
+			printf("|\n\n");
+			fgets(inputDataSelect, sizeof(inputDataSelect), stdin);
+			inputDataSelect[strcspn(inputDataSelect, "\n")] = '\0';
+			printf("\nIntroduce la fecha deseada:\n|| ");
+			int mes;
+			for (mes = 0; mes < (datosATrabajar.numColumnas - 1); mes++){
+				printf("%s || ",datosATrabajar.vectorFilaFechas[mes]);
+				if (!((mes-1)%5) && (mes-1) && ((mes+1) != (datosATrabajar.numColumnas - 1))){
+					printf("\n|| ");
+					}
+				}
+			printf("\n\n");
+			fgets(inputYearInicio, sizeof(inputYearInicio), stdin);
+			inputYearInicio[strcspn(inputYearInicio, "\n")] = '\0';
+			// Se almacenan ambos imputs en la funcion y se espera el return
+			int columnaDeseada = getNumberFromName(&datosATrabajar, inputYearInicio)/29;
+			int filaDeseada = getNumberFromName(&datosATrabajar, inputDataSelect)/31;
+			double validacionExacto = getExactValueFromMatrix(&datosATrabajar,inputDataSelect,inputYearInicio);
+			int pruebaDecimales = 1;
+			if (validacionExacto){
+				printf("\nEl valor deseado de la columna %s y fila %s es %.6f\n",inputYearInicio,inputDataSelect ,getExactValueFromMatrix(&datosATrabajar,inputDataSelect,inputYearInicio));
+				printf("\nIntroduce el nuevo valor que deseas que posea(separa decimales con un punto, y si deseas que el valor sea 0, escribe '-'): ");
+				char numero[30];
+				fgets(numero,sizeof(numero),stdin);
+				printf("\n iNPTU: %s", numero);
+				double inputANumero = atof(numero);
+				if (numero[0] == '-'){
+					inputANumero = 0;
+				}
+				else if (!inputANumero){
+					printf("\nIntroduce un NUMERO distinto de 0 (leer enunciado en caso de querer 0)");
+					continue;
+				}
+				char fila[1024];
+				//while(fgets(fila,sizeof(fila),fileRead)){
+				int columna;
+				int numFila = 0;
+				while(fgets(fila,sizeof(fila),fileRead)){
+				printf("\n%s\n", fila);
+				if (numFila == filaDeseada + filasAntesDatos){
+					fprintf(fileWrite, "%s", datosATrabajar.matriz[filaDeseada][0]);	
+					for(columna = 1; columna < datosATrabajar.numColumnas - 1; columna++){
+						if(columna == columnaDeseada){
+							fprintf(fileWrite, ",\"%.6f\"", inputANumero);
+						}
+						else{
+							fprintf(fileWrite, ",\"%.6f\"", strtof(datosATrabajar.matriz[filaDeseada][columna],NULL));
+						}
+					}
+					fprintf(fileWrite,"\n");
+				}
+				else{
+					fprintf(fileWrite, "%s", fila);				
+					}
+				numFila++;
+				}
+				fclose(fileRead);
+				fclose(fileWrite);
+				if (input[0] == '1'){
+					switch (inputArchivo[0])
+						{
+						case '1':
+							if (remove("Archivo1.csv") != 0) {
+								printf("Error deleting file");
+								return 1;
+							}
+							if (rename("temp.csv", "Archivo1.csv") != 0) {
+								printf("Error renaming file");
+								return 1;
+							}
+							break;
+						case '2':
+							if (remove("Archivo2.csv") != 0) {
+								printf("Error deleting file");
+								return 1;
+							}
+							if (rename("temp.csv", "Archivo2.csv") != 0) {
+								printf("Error renaming file");
+								return 1;
+							}
+							break;
+						case '3':
+							if (remove("Archivo3.csv") != 0) {
+								printf("Error deleting file");
+								return 1;
+							}
+							if (rename("temp.csv", "Archivo3.csv") != 0) {
+								printf("Error renaming file");
+								return 1;
+							}
+							break;
+						case '4':
+							if (remove("Archivo4.csv") != 0) {
+								printf("Error deleting file");
+								return 1;
+							}
+							if (rename("temp.csv", "Archivo4.csv") != 0) {
+								printf("Error renaming file");
+								return 1;
+							}
+							break;
+						case '5':
+							if (remove("Archivo5.csv") != 0) {
+								printf("Error deleting file");
+								return 1;
+							}
+							if (rename("temp.csv", "Archivo5.csv") != 0) {
+								printf("Error renaming file");
+								return 1;
+							}
+							break;
+						case '6':
+							if (remove("Archivo6.csv") != 0) {
+								printf("Error deleting file");
+								return 1;
+							}
+							if (rename("temp.csv", "Archivo6.csv") != 0) {
+								printf("Error renaming file");
+								return 1;
+							}
+							break;
+						}
+				}
+				printf("Modificacion del archivo con exito, por favor reinicie el programa\n");
+				return 0;
+			}
+			else{
+				printf("El espacio vale 0, está vacío o uno de los parametros no es correcto");
+				if (input[0] == '1'){
+					remove("temp.csv");
+				}
+				continue;
+			}
+				// Reinicio de las variables input
+			int i;
+			for (i = 0; i < 40; i++){
+				inputDataSelect[i] = '\0';
+				inputYearInicio[i] = '\0';
+			}
+			continue;
+		}
+		case 7:{
+	    free(matrizDatos);
+	    free(datosATrabajar.vectorFila);
+	    free(datosATrabajar.vectorFilaFechas);
+	    free(datosATrabajar.vectorColumna);
+        free(datosATrabajar.vectorColumnaTitulos);
+	    return 0;
+	    }
+	    default:{
+	    	printf("\nIntentalo otra vez");
+			continue;
+		}
+	}
+	if(sizeIntervalo != 1){
+		// Solo se pide fila si no se ha elegido una fecha con anterioridad
+		printf("\nIntroduce la fila deseada:\n");
+    	int tipoElectricidad2;
+		for (tipoElectricidad2 = 1; tipoElectricidad2 < datosATrabajar.numFilas; tipoElectricidad2++){
+			printf("| %s ",datosATrabajar.vectorColumnaTitulos[tipoElectricidad2]);
+			if ((tipoElectricidad2-1)%5 == 0 && (tipoElectricidad2-1) && (tipoElectricidad2+1 != datosATrabajar.numFilas) ){
+				printf("|\n");
+			}
+		}
+		printf("|\n\n");
+		fgets(inputDataSelect, sizeof(inputDataSelect), stdin);
+	        inputDataSelect[strcspn(inputDataSelect, "\n")] = '\0';
+		// Si se escribe exit, se vuelve al principio
+		if (inputDataSelect[0] == 'E' && inputDataSelect[1] == 'x' && inputDataSelect[2] == 'i' && inputDataSelect[3] == 't'){
+			int i;
+			for (i = 0; i < 40; i++){
+				inputDataSelect[i] = '\0';
+			}
+			continue;
+		}
+		if (sizeIntervalo != datosATrabajar.numColumnas - 1){
+		// Se ejecuta la funcion getSpliceOfVector si la longitud no es igual ni a la total ni a 1
+		vectorFila = (double*)malloc(sizeof(double)*sizeIntervalo);
+		opcion1 = getSpliceOfVector(&datosATrabajar, inputYearInicio, inputYearFinal, inputDataSelect, vectorFila);
+		}
+		else{
+		// Si la longitud es igual a la total, se ejecuta getVectorByName
+		vectorFila = (double*)malloc(sizeof(double)*(datosATrabajar.numColumnas - 1));
+		opcion1 = getVectorByName(&datosATrabajar, inputDataSelect, vectorFila);
+		}
+		if(!opcion1)
+		{
+			// En caso de que no se haya encontrado un match con el input de la fila, se manda un error y se vuelve al principio
+			printf("\n ese tipo de energia no es valido, intenta otra vez");
+			int i;
+			for (i = 0; i < 40; i++){
+				inputDataSelect[i] = '\0';
+			}
+			continue;
+		}
+	}
+	else{
+	// Esto se ejecuta si se ha pedido una fecha, y se prueba si se encuentra match
+	vectorFila = (double*)malloc(sizeof(double)*(datosATrabajar.numFilas)); 
+	opcion1 = getVectorByName(&datosATrabajar, inputYearInicio, vectorFila);
+	if (!opcion1){
+		printf("\nEsa fecha no es valida");
+		continue;
+	}
+	}
+	while(opcion2)
+	{ 
+		printf("\n\nElige una tarea(Escribe el numero): (Para volver atras, escribe Back) \n");
+    		int tarea;
+		// Se muestran todos los contenidos de vectorFuncionalidades
+		for (tarea = 1; tarea <= numeroTareas; tarea++){
+			printf("%i. %s ",tarea,vectorFuncionalidades[tarea-1]);
+			if ((tarea-1)%5 == 0 && (tarea-1) ){
+				printf("\n");
+			}
+		};
+		// Se ordena por fecha solo cuando se ha sacado un vector de fila
+		if (sizeIntervalo != 1){
+			printf("%i. Ordenar vector", numeroTareas + 1);
+		}
+		printf("\n");
+		fgets(inputFuncionalidadSelect, sizeof(inputFuncionalidadSelect), stdin);
+    		inputFuncionalidadSelect[strcspn(inputFuncionalidadSelect, "\n")] = '\0';
+    		// En el caso en el que se escriba Back, se vuelve al paso anterior
+		if (inputFuncionalidadSelect[0] == 'B' && inputFuncionalidadSelect[1] == 'a' && inputFuncionalidadSelect[2] == 'c' && inputFuncionalidadSelect[3] == 'k'){
+		int i;
+		for (i = 0; i < 40; i++){
+			inputDataSelect[i] = '\0';
+			inputFuncionalidadSelect[i] = '\0';
+		}
+		break;
+		}
+    	int opcion2 = inputFuncionalidadSelect[0] - '0';
+		if(opcion2> numeroTareas + 2|| opcion2<1)
+		// Si se ha seleccionado una cantidad erronea, se vuelve al principio
+    	{
+	    	printf("\n Esta opcion no es valida, por favor vuelve a intentarlo");
+	    	continue;
+		}
+		else{
+			// Switch de las funcionalidades del programa
+		  		switch(opcion2)
+	    		{
+	   	        	case 1:
+	    	    	{
+	    	    		// MEDIA
+	            		printf("la media es : %f\n",media(&datosATrabajar, vectorFila));
+					imprimirVectorEnArchivo(&datosATrabajar, vectorFila, "vector_trabajo.txt");
+	       				break;
+	        		}
+          			case 2:
+         	   		{
+         	   			// Varianza
+         	   			  printf("la varianza es: %f",varianza(&datosATrabajar, vectorFila));
+						imprimirVectorEnArchivo(&datosATrabajar, vectorFila, "vector_trabajo.txt");
+          	    	  break;
+          			}
+          			case 3:
+          			{
+          				// maximo y minimo
+          				double maximo, minimo;
+          				obtenerMaximoMinimo(&datosATrabajar, vectorFila, &maximo, &minimo);
+          	    		printf("el maximo es:%f y el minimo es:%f \n",maximo,minimo);
+						imprimirVectorEnArchivo(&datosATrabajar, vectorFila, "vector_trabajo.txt");
+           		  		break;
+		   			}
+		   			case 4:
+	    	    	{
+	    	    			// estimaciones futuras
+	    	    		regresion(&datosATrabajar,vectorFila);
+					imprimirVectorEnArchivo(&datosATrabajar, vectorFila, "vector_trabajo.txt");
+	       				break;
+	        		}
+	    	    	case 5:
+	    			{
+	    				// GRAFICO
+	     	    		grafica(&datosATrabajar,vectorFila);
+						imprimirVectorEnArchivo(&datosATrabajar, vectorFila, "vector_trabajo.txt");
+						break;
+					}
+						
+	       				
+	       				case 6:
+	    	    	{
+	    	    	//energia total
+				printf("la energia total es:%f",engtot(&datosATrabajar,vectorFila));
+					imprimirVectorEnArchivo(&datosATrabajar, vectorFila, "vector_trabajo.txt");
+	    	    		
+	       				break;
+	         		}
+	         		case 7:
+	    			{
+	    				if (datosATrabajar.longitudIntervalo == 1){
+	    					printf("Choose another option\n");				 
+							continue;
+						}
+	    				sortVector(&datosATrabajar, vectorFila, '>');
+	     	   			break;
+	         		}
+	         		default:
+	         		{	
+					printf("Choose another option\n");				 
+					continue;
+					}
+						 
+    	    	}
+		}
+int i;
+for (i = 0; i < 40; i++){
+			inputDataSelect[i] = '\0';
+			inputOperationSelect[i] = '\0';
+			inputFuncionalidadSelect[i] = '\0';
+			inputPeriodSelect[i] = '\0';
+			inputAnual[i] = '\0';
+			inputYearInicio[i] = '\0';
+			inputYearFinal[i] = '\0';
+		}
+break;
+}
+free(vectorFila);
+}
+return 0;
+}
+```
