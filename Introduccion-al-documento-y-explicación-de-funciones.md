@@ -262,7 +262,7 @@ float engtot(struct datosMatriz *datosATrabajar,double* Vector) //energia total 
 Recta de regresión y predicciones futuras, pensamos que seria bastante útil hacer uso de la varianza para hacer una posible estimación del gasto energético en un futuro.
 ```
 void regresion(struct datosMatriz *datosATrabajar, double* Vector)//calcula la recta de regresion de una fila de datos usando la media la varianza y la covarianza(hay que hacer la covarianza aun) para usando esa recta hacer una estimacion de lo que podria ser un valor futuro
-{//en regresion hay que introducir tres datos , el primer vector (y) es el valor energÃ©tico , el segundo vector son los dias o fechas en los que ocurren esos valores , las fechas se hacen como numeros enteros para facilitar los calculos .
+{//en regresion hay que introducir tres datos , el primer vector (y) es el valor energético , el segundo vector son los dias o fechas en los que ocurren esos valores , las fechas se hacen como numeros enteros para facilitar los calculos .
   double vectorFecha[datosATrabajar->longitudIntervalo] ;
   int r=0;
   for(r=0; r<datosATrabajar->longitudIntervalo; r++)
@@ -280,15 +280,9 @@ void regresion(struct datosMatriz *datosATrabajar, double* Vector)//calcula la r
   covarianza = sum / datosATrabajar->longitudIntervalo; 
   
   b = (covarianza)/(varianza1(vectorFecha)); 
-  printf("La recta de regresion tiene la forma : y= %f + %f * (x-%f) , ahora , dame un numero entero positivo , ese numero representara la cantidad de meses despues del ultimo mes registrado y hara una estimacion para ese mes. Pero cuanto mayor sea el numero , mayor sera el error\n", media(datosATrabajar, Vector), b, media1(vectorFecha));
-  int num_meses;
-  scanf("%i",&num_meses);
-  float error ,estimacion;
-  
-  estimacion = media(datosATrabajar, Vector) + b * (((datosATrabajar->longitudIntervalo)+num_meses)-media(datosATrabajar, vectorFecha));  
-  error = covarianza / (varianza(datosATrabajar, Vector) * varianza1(vectorFecha));
-  printf("Podemos hacer una estimacion para los primeros meses despues de los medidos: despues de %i meses , estimamos:%f . El coeficiente de correlacion lineal (precision) de estos datos es: %f \n",num_meses, estimacion, error);
+  printf("La recta de regresion tiene la forma : y= %f + %f * (x-%f)\n", media(datosATrabajar, Vector), b, media1(vectorFecha));
 }
+
 ```
 ### 2.5 Gráfica
 Ya que estamos tratando con un gran número de datos, pensamos que seria bastante cómodo si pudiésemos ver la diferencia de consumo de una forma más visual
