@@ -15,7 +15,7 @@ Si queremos trabajar con un intervalo mensual o una fecha concreta se nos ofrece
 
 ![](https://github.com/aigora/tw_E10X_2022_2023-johnny_bravo_rizz/blob/master/images/foto3.PNG)
  
-Tras seleccionar la fecha correctamente, podremos también trabajar con cualquiera de las filas del archivo, que se desplegarán a elegir por el usuarop
+Tras seleccionar la fecha correctamente, podremos también trabajar con cualquiera de las filas del archivo, que se desplegarán a elegir por el usuario
 
 ![](https://github.com/aigora/tw_E10X_2022_2023-johnny_bravo_rizz/blob/master/images/foto4.PNG)
 
