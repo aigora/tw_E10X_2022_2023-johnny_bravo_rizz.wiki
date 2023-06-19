@@ -293,30 +293,26 @@ void regresion(struct datosMatriz *datosATrabajar, double* Vector)//calcula la r
 ### 2.5 Gráfica
 Ya que estamos tratando con un gran número de datos, pensamos que seria bastante cómodo si pudiésemos ver la diferencia de consumo de una forma más visual
 ```
-void grafica(struct datosMatriz *datosATrabajar, double* Vector){//funcion para expresar de forma grÃ¡fica los resultados numÃ©ricos
+void grafica(struct datosMatriz *datosATrabajar, double* Vector){//funcion para expresar de forma gráfica los resultados numéricos
 	int i, longitud;	
 	double maximo, minimo;	
-	
-	int j, division;
-    obtenerMaximoMinimo(&datosATrabajar, Vector, &maximo, &minimo);
-    if (minimo<0){
-    	minimo = minimo*(-1);
-	}
-	division = minimo/50;
-	longitud = sizeof(Vector) / sizeof (Vector[0]);
-	for (i=0; i<datosATrabajar->longitudIntervalo; i++){
-		if (Vector[i] < 0){
-			Vector[i] = Vector[i]*(-1);
+	int j;
+	double division;
+    obtenerMaximoMinimo(datosATrabajar, Vector, &maximo, &minimo);
+	division = (maximo-minimo)/25;
+	longitud = datosATrabajar->longitudIntervalo;
+	printf("\nEl 0 es equivalente a %.6f y el maximo (25 rallas) es igual a %.6f. \nCada ralla equivale a %.6f\n\n",minimo, maximo, division);
+		
+	for (i=0; i<longitud; i++){
+		double vectorGrafica = (Vector[i] - minimo)/division;
+		if (vectorGrafica < 0){
+			vectorGrafica = -vectorGrafica;
 		}
-	//de esta forma hacemos que cada '-', que es de lo que esta formada la grafica represente 1/40 parte del valor minimo
-		int nveces = Vector[i]/division;
-		for(j=0; j<nveces; j++){ //bucle para imprimir la grafica
+		printf("Elemento %i:",i);
+		for(j = 0; j < vectorGrafica; j++){
 			printf("-");
-			
-			if(j==(nveces-1)){//cuando el vector se acaba hay que aÃ±adir un \0
-				printf("\n");
-			}
 		}
+		printf("\n");
 	}
 }
 ```
